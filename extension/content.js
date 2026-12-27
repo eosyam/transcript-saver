@@ -19,6 +19,16 @@
       zoomKayit: 'Bu sayfada transkript bulunamadı. Kaydın transkript sekmesini aç',
       kayit: 'Bu toplantı artık kayıtlı değil',
     },
+    ham: 'Ad ve zaman okunamadı, düz metin olarak alındı',
+    eksik: 'Eksik olabilir, yeniden dene',
+    kisa: (son, sure) => `Transkript ${son} anında bitiyor, video ${sure}. Eksikse paneli sona kaydırıp yeniden dene`,
+    uyari: {
+      kapandi: n => `Altyazı artık görünmüyor. ${n} konuşma güvende. Toplantı sürüyorsa altyazıyı yeniden aç.`,
+      sessiz: n => `5 dakikadır yeni altyazı gelmedi. ${n} konuşma güvende. Konuşan varsa altyazıyı kapatıp aç.`,
+      okunmuyor: () => 'Altyazılar okunamıyor, şu an not alınmıyor. Toplantı sayfası değişmiş olabilir.',
+      depo: () => 'Notlar tarayıcıya kaydedilemiyor. Sekmeyi kapatmadan dosyanı indir.',
+      tamam: 'Tamam', bildir: 'Bize bildir',
+    },
     canli: n => `Dinliyor: ${n} konuşma`,
     durdu: n => `Altyazı kapalı: ${n} konuşma`,
     adsiz: 'Adlar için Katılımcılar panelini aç',
@@ -57,6 +67,15 @@
         eklendi: n => (n ? `Eklendi. Bu transkriptte ${n} konuşma düzeltildi` : 'Eklendi. Bu transkriptte geçmiyor'),
         numarali: 'Numaralı konuşmacı her toplantıda başka biri olabilir, bu yüzden kalıcı düzeltilemez',
         sil: 'Düzeltmeyi sil',
+      },
+      ozet: {
+        baslik: 'Özet', yap: 'Bu bilgisayarda özetle', iptal: 'Durdur', kopyala: 'Özeti kopyala', kopyalandi: 'Özet kopyalandı',
+        not: 'Chrome\'un kendi yapay zekâsı bu bilgisayarda çalışır, metin dışarı gönderilmez. Özet hatalı olabilir, önemli yerleri kontrol et.',
+        indir: 'İlk kullanımda Chrome büyük bir model indirir. Sınırsız internet gerekir, uzun sürebilir.',
+        yok: 'Bu tarayıcı ya da bilgisayar kendi içinde özet çıkaramıyor. Aşağıdaki "Yapay zekâ için kopyala" seçeneğini kullan.',
+        ceviri: 'Chrome bu dilde doğrudan özet çıkaramadığı için metin yine bu bilgisayarda İngilizceye çevrilip özetlenir, özet geri çevrilir.',
+        iniyor: y => `Model indiriliyor: %${y}`, hazirlik: 'Hazırlanıyor…', parca: (i, n) => `Özetleniyor: ${i} / ${n}`,
+        hata: 'Özet çıkarılamadı. Yeniden dene ya da "Yapay zekâ için kopyala" seçeneğini kullan', durdu: 'Durduruldu',
       },
       ai: 'Yapay zekâ için kopyala',
       aiCopy: 'Komutla kopyala',
@@ -114,6 +133,16 @@
       zoomKayit: 'No transcript found on this page. Open the recording\'s transcript tab',
       kayit: 'This meeting is no longer saved',
     },
+    ham: 'Names and times could not be read, saved as plain text',
+    eksik: 'It may be incomplete, try again',
+    kisa: (son, sure) => `The transcript ends at ${son}, the video at ${sure}. If a part is missing, scroll the panel to its end and try again`,
+    uyari: {
+      kapandi: n => `Captions are no longer showing. ${n} ${n === 1 ? 'entry is' : 'entries are'} safe. If the meeting is still on, turn captions on again.`,
+      sessiz: n => `No new captions for 5 minutes. ${n} ${n === 1 ? 'entry is' : 'entries are'} safe. If someone is talking, turn captions off and on.`,
+      okunmuyor: () => 'Captions cannot be read, so no notes are being taken. The meeting page may have changed.',
+      depo: () => 'Notes cannot be stored in the browser. Download your file before you close this tab.',
+      tamam: 'OK', bildir: 'Tell us',
+    },
     canli: n => `Listening: ${n} ${n === 1 ? 'entry' : 'entries'}`,
     durdu: n => `Captions are off: ${n} ${n === 1 ? 'entry' : 'entries'}`,
     adsiz: 'Open the Participants panel to get names',
@@ -152,6 +181,15 @@
         eklendi: n => (n ? `Added. Fixed in ${n} ${n === 1 ? 'entry' : 'entries'} of this transcript` : 'Added. It does not appear in this transcript'),
         numarali: 'A numbered speaker can be a different person in each meeting, so it cannot be fixed for all of them',
         sil: 'Delete correction',
+      },
+      ozet: {
+        baslik: 'Summary', yap: 'Summarize on this computer', iptal: 'Stop', kopyala: 'Copy summary', kopyalandi: 'Summary copied',
+        not: 'Chrome\'s own AI runs on this computer and your text is not sent anywhere. A summary can be wrong, so check what matters.',
+        indir: 'The first time, Chrome downloads a large model. It needs an unmetered connection and can take a while.',
+        yok: 'This browser or computer cannot summarize on its own. Use "Copy for AI" below.',
+        ceviri: 'Chrome cannot summarize this language directly, so the text is translated to English and the summary back, also on this computer.',
+        iniyor: y => `Downloading the model: ${y}%`, hazirlik: 'Getting ready…', parca: (i, n) => `Summarizing: ${i} of ${n}`,
+        hata: 'Could not summarize. Try again or use "Copy for AI"', durdu: 'Stopped',
       },
       ai: 'Copy for AI',
       aiCopy: 'Copy with prompt',
@@ -355,6 +393,14 @@
     return k.length > 1 ? ` (${zaman(k[0].sn)} - ${zaman(k[k.length - 1].sn)})` : '';
   }
 
+  // İndirme iletisinin sonu: kapsanan aralık ve transkript eksik görünüyorsa nedeni
+  function kapsam(d, sureSn = 0) {
+    const k = siraliKayitlar(d).filter(x => x.tur === 'konusma'), son = k.length ? k[k.length - 1].sn : 0;
+    const not = !k.length ? S.ham : d.eksik ? S.eksik
+      : sureSn > 600 && son < sureSn * 0.7 ? S.kisa(zaman(son), zaman(Math.round(sureSn))) : '';
+    return aralik(d) + (not && `. ${not}`);
+  }
+
   function txtYap(d, baslik, zamanli = true) {
     const k = siraliKayitlar(d);
     if (!k.some(x => x.tur === 'konusma')) return { metin: d.ham.map(duzelt.metin).join('\n'), adet: d.ham.length };
@@ -435,6 +481,71 @@
   }
 
   const aiYap = (d, baslik, komut, kural, zamanli) => `${komut}\n${kural}\n\n--- ${baslik} ---\n\n${txtYap(d, baslik, zamanli).metin}`;
+
+  // ---------- Özet: Chrome'un cihazdaki Summarizer API'si ----------
+  // Diller: developer.chrome.com/docs/ai/summarizer-api. Türkçe gibi desteklenmeyen dillerde metin yine cihazda,
+  // Translator API ile İngilizceye çevrilir, özet geri çevrilir.
+  const OZET_DIL = ['en', 'de', 'fr', 'es', 'ja'];
+  const ozetAyar = dil => ({ type: 'key-points', format: 'plain-text', length: 'medium', expectedInputLanguages: [dil], outputLanguage: dil });
+
+  const cevirAyar = dil => [{ sourceLanguage: dil, targetLanguage: 'en' }, { sourceLanguage: 'en', targetLanguage: dil }];
+
+  // Bu dilde özet için gereken modellerin durumu: 'unavailable', indirme gerekiyorsa 'downloadable', yoksa 'available'
+  async function ozetUygun(dil) {
+    if (typeof Summarizer === 'undefined' || !dil) return 'unavailable';
+    const dogrudan = OZET_DIL.includes(dil);
+    if (!dogrudan && typeof Translator === 'undefined') return 'unavailable';
+    const h = await Promise.all([Summarizer.availability(ozetAyar(dogrudan ? dil : 'en')),
+      ...(dogrudan ? [] : cevirAyar(dil).map(a => Translator.availability(a)))]);
+    return h.includes('unavailable') ? 'unavailable' : h.every(x => x === 'available') ? 'available' : 'downloadable';
+  }
+
+  // Konuşmaları, sigar(metin) doğru kaldıkça büyüyen bölümlere ayırır. Tek başına sığmayan konuşma ikiye bölünür.
+  async function ozetBolumleri(kayitlar, sigar) {
+    const satir = k => `${k.konusmaci}: ${k.metin}`;
+    const bol = async l => {
+      if (!l.length) return [];
+      const metin = l.map(satir).join('\n');
+      if (await sigar(metin)) return [{ bas: l[0].sn, son: l[l.length - 1].sn, metin }];
+      if (l.length > 1) {
+        const o = Math.ceil(l.length / 2);
+        return [...await bol(l.slice(0, o)), ...await bol(l.slice(o))];
+      }
+      const [k] = l, o = Math.ceil(k.metin.length / 2);
+      if (o < 50) throw new Error('kota');
+      const y = k.metin.indexOf(' ', o) + 1 || o;
+      return [...await bol([{ ...k, metin: k.metin.slice(0, y) }]), ...await bol([{ ...k, metin: k.metin.slice(y) }])];
+    };
+    return bol(kayitlar);
+  }
+
+  // Uzun toplantıda bölüm özetleri yeniden özetlenmez, zamanlarıyla yan yana verilir: ayrıntı kaybolmaz
+  async function ozetle(d, dil, { sinyal, indirme, parca }) {
+    let kayitlar = siraliKayitlar(d).filter(k => k.tur === 'konusma');
+    const dogrudan = OZET_DIL.includes(dil);
+    const monitor = m => m.addEventListener('downloadprogress', e => indirme(Math.round(e.loaded / (e.total || 1) * 100)));
+    // İndirme gerekiyorsa create() tıklama izni ister; izin süresi dolmasın diye hepsi birden başlatılır
+    const hazir = await Promise.allSettled([Summarizer.create({ ...ozetAyar(dogrudan ? dil : 'en'), signal: sinyal, monitor }),
+      ...(dogrudan ? [] : cevirAyar(dil).map(a => Translator.create({ ...a, signal: sinyal, monitor })))]);
+    try {
+      for (const h of hazir) if (h.status === 'rejected') throw h.reason;
+      const [o, girdi, cikis] = hazir.map(h => h.value);
+      if (girdi) {
+        const c = [];
+        for (const k of kayitlar) c.push({ ...k, metin: await girdi.translate(k.metin, { signal: sinyal }) });
+        kayitlar = c;
+      }
+      const sigar = async s => await o.measureInputUsage(s, { signal: sinyal }) <= o.inputQuota * 0.9;
+      const b = await ozetBolumleri(kayitlar, sigar), cikti = [];
+      for (const [i, x] of b.entries()) {
+        parca(i + 1, b.length);
+        let s = (await o.summarize(x.metin, { signal: sinyal })).trim();
+        if (cikis) s = (await Promise.all(s.split('\n').map(y => (y.trim() ? cikis.translate(y, { signal: sinyal }) : y)))).join('\n');
+        cikti.push(b.length > 1 ? `${zaman(x.bas)} - ${zaman(x.son)}\n${s}` : s);
+      }
+      return cikti.join('\n\n');
+    } finally { for (const h of hazir) h.value?.destroy(); }
+  }
 
   // ---------- İş takibi: saf işlevler ----------
   // Model yok: yalnızca iş gibi duran cümle kalıpları aranır, kararı kullanıcı verir.
@@ -542,7 +653,7 @@
 
   // Test kancası (sayfada etkisiz)
   if (typeof globalThis !== 'undefined' && globalThis.__TS_TEST__) {
-    Object.assign(globalThis.__TS_TEST__, { yeniDurum, ayristir, siraliKayitlar, txtYap, srtYap, docxYap, suz, paylar, zamanOku, mdYap, vttYap, csvYap, aiYap, isAdaylari, isSirala, isMetni, gunYaz, aralik, duzeltmeleriAyarla, S });
+    Object.assign(globalThis.__TS_TEST__, { yeniDurum, ayristir, siraliKayitlar, txtYap, srtYap, docxYap, suz, paylar, zamanOku, mdYap, vttYap, csvYap, aiYap, isAdaylari, isSirala, isMetni, gunYaz, aralik, kapsam, ozetBolumleri, ozetle, ozetUygun, duzeltmeleriAyarla, S });
     return;
   }
 
@@ -574,7 +685,7 @@
       panel.scrollTop += panel.clientHeight * 0.5;
       await sleep(400);
       yakala();
-      if (panel.scrollTop === oncekiTop) { if (++takilma > 3) break; }
+      if (panel.scrollTop === oncekiTop) { if (++takilma > 3) { d.eksik = true; break; } }
       else { takilma = 0; oncekiTop = panel.scrollTop; }
     }
     await sleep(400);
@@ -631,6 +742,9 @@
     } catch { /* sessizce geç */ }
   }
 
+  // Kayıt sayfalarında videonun uzunluğu; transkriptin yarıda kaldığını anlamak için
+  const videoSn = () => (kaynak?.yer === 'stream' && Number.isFinite(document.querySelector('video')?.duration) ? document.querySelector('video').duration : 0);
+
   async function veriAl() {
     await duzeltmeleriYukle().catch(() => {}); // eklenti güncellendiyse depo kapalıdır, elde olanla devam
     if (kaynak?.canli) {
@@ -653,8 +767,13 @@
       const panel = paneliBul();
       if (!panel) throw new Error(S.openPanel);
       d = await topla(panel, n => durum(S.collecting(n)));
+      if (!d.kayitlar.size && !d.ham.length) throw new Error(S.openPanel);
     }
+    if (d.eksik) return d; // önbelleğe alınmaz, bir sonraki basışta yeniden toplanır
     onbellek = { url: location.href, durum: d };
+    // Arşiv açık değilse hiçbir şey yazmaz; arşiv hatası indirmeyi engellemez
+    K.arsivle(kaynak.yer, kayitAdresi(), baslikAl(), [...d.kayitlar.values()].filter(k => k.tur === 'konusma')
+      .map(k => [k.konusmaci, k.sn, metinAl(k, d)]).filter(k => k[2]).sort((a, b) => a[1] - b[1])).catch(() => {});
     return d;
   }
 
@@ -668,22 +787,22 @@
       if (mod === 'txt') {
         const r = txtYap(d, baslik);
         indir([r.metin], 'text/plain;charset=utf-8', dosyaAdi('txt'));
-        durum(S.downloaded(r.adet, aralik(d)));
+        durum(S.downloaded(r.adet, kapsam(d, videoSn())));
         yorumIste();
       } else if (mod === 'docx') {
         const r = docxYap(d, baslik);
         indir(r.parcalar, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', dosyaAdi('docx'));
-        durum(S.downloaded(r.adet, aralik(d)));
+        durum(S.downloaded(r.adet, kapsam(d, videoSn())));
         yorumIste();
       } else if (mod === 'srt') {
         const r = srtYap(d);
         if (!r) durum(S.noSrt);
-        else { indir([r.metin], 'application/x-subrip;charset=utf-8', dosyaAdi('srt')); durum(S.downloaded(r.adet, aralik(d))); yorumIste(); }
+        else { indir([r.metin], 'application/x-subrip;charset=utf-8', dosyaAdi('srt')); durum(S.downloaded(r.adet, kapsam(d, videoSn()))); yorumIste(); }
       } else {
         const r = txtYap(d, baslik);
         try {
           await navigator.clipboard.writeText(r.metin);
-          durum(S.copied(r.adet, aralik(d)));
+          durum(S.copied(r.adet, kapsam(d, videoSn())));
         } catch {
           // Uzun toplama sırasında tıklama izni düşebiliyor; veri hazır, ikinci tık anında kopyalar
           durum(hazirdi ? S.copyFailed : S.copyRetry);
@@ -723,6 +842,7 @@
 
   function proKapat() {
     if (!pro) return;
+    pro.ozetDur?.abort();
     pro.el.hidden = true;
     pro.el.replaceChildren();
     pro = null;
@@ -757,6 +877,13 @@
         <ul id="duz-liste"></ul>
         <small>${P.duz.not}</small>
       </fieldset>
+      <fieldset id="ozet"><legend>${P.ozet.baslik}</legend>
+        <div class="sr"><button id="ozet-yap" hidden>${P.ozet.yap}</button><button class="sade" id="ozet-iptal" hidden>${P.ozet.iptal}</button></div>
+        <p id="ozet-mesaj" role="status"></p>
+        <div id="ozet-metin" tabindex="0" hidden></div>
+        <button class="sade" id="ozet-kopya" hidden>${P.ozet.kopyala}</button>
+        <small id="ozet-not"></small>
+      </fieldset>
       <fieldset><legend>${P.ai}</legend>
         <div class="sr"><select id="komut" aria-label="${P.ai}">${P.prompts.map((k, i) => `<option value="${i}">${k[0]}</option>`).join('')}</select><button data-pro="ai">${P.aiCopy}</button></div>
       </fieldset>
@@ -785,6 +912,7 @@
       q('lisans-durum').textContent = P.working;
       lisansCiz(await sor('etkinlestir', { anahtar: q('anahtar').value }));
     });
+    ozetHazirla(p);
     q('duz-form').addEventListener('submit', e => {
       e.preventDefault();
       duzEkle(p).catch(() => { q('duz-mesaj').textContent = P.reload; });
@@ -856,19 +984,83 @@
     } finally { p.mesgul = false; }
   }
 
+  // Seçili kişiler ve zaman aralığı; geçersizse iletiyi yazar ve null döner
+  async function secim(p, mesaj) {
+    const bas = zamanOku(p.el.querySelector('#bas').value), son = zamanOku(p.el.querySelector('#son').value);
+    if (Number.isNaN(bas) || Number.isNaN(son)) { mesaj(P.badRange); return null; }
+    const secili = [...p.el.querySelectorAll('[data-kisi]')].filter(k => k.checked).map(k => p.kisiler[k.dataset.kisi].ad);
+    const d = suz(kaynak?.canli ? await veriAl() : p.d, { // toplantı sürerken panel açıldıktan sonraki konuşmalar da girer
+      bas, son, kisiler: secili.length === p.kisiler.length ? null : new Set(secili) });
+    if (siraliKayitlar(d).some(k => k.tur === 'konusma')) return d;
+    mesaj(P.empty);
+    return null;
+  }
+
+  async function transkriptDili(d) {
+    const metin = siraliKayitlar(d).filter(k => k.tur === 'konusma').map(k => k.metin).join(' ').slice(0, 5000);
+    const r = await chrome.i18n.detectLanguage(metin);
+    return (r.languages[0]?.language || '').split('-')[0];
+  }
+
+  async function ozetHazirla(p) {
+    const q = id => p.el.querySelector('#' + id);
+    let dil = '', uygun = 'unavailable';
+    try {
+      dil = await transkriptDili(p.d);
+      uygun = await ozetUygun(dil);
+    } catch { /* API yok ya da politika kapatmış: yedek yol gösterilir */ }
+    if (pro !== p) return;
+    const olur = uygun !== 'unavailable';
+    q('ozet-yap').hidden = !olur;
+    q('ozet-not').textContent = !olur ? P.ozet.yok
+      : [P.ozet.not, !OZET_DIL.includes(dil) && P.ozet.ceviri, uygun !== 'available' && P.ozet.indir].filter(Boolean).join(' ');
+    q('ozet-yap').addEventListener('click', () => ozetCalistir(p, dil));
+    q('ozet-iptal').addEventListener('click', () => p.ozetDur?.abort());
+    q('ozet-kopya').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(q('ozet-metin').textContent); q('ozet-mesaj').textContent = P.ozet.kopyalandi; }
+      catch { q('ozet-mesaj').textContent = S.copyFailed; }
+    });
+  }
+
+  async function ozetCalistir(p, dil) {
+    if (p.mesgul) return;
+    const q = id => p.el.querySelector('#' + id);
+    const mesaj = t => { if (pro === p) q('ozet-mesaj').textContent = t; };
+    p.mesgul = true;
+    const dur = p.ozetDur = new AbortController();
+    try {
+      const d = await secim(p, mesaj);
+      if (!d) return;
+      const l = await sor('durum');
+      if (l.hata) return mesaj(hataMetni(l.hata));
+      if (!l.pro && (l.lisansli || !l.kalan)) { lisansCiz(l); return mesaj(P.needPro); }
+      if (pro !== p) return;
+      q('ozet-yap').hidden = true; q('ozet-iptal').hidden = false;
+      mesaj(P.ozet.hazirlik);
+      const metin = await ozetle(d, dil, { sinyal: dur.signal, indirme: y => mesaj(P.ozet.iniyor(y)), parca: (i, n) => mesaj(P.ozet.parca(i, n)) });
+      if (!metin) return mesaj(P.ozet.hata);
+      if (pro !== p) return;
+      q('ozet-metin').textContent = metin;
+      q('ozet-metin').lang = dil;
+      q('ozet-metin').hidden = q('ozet-kopya').hidden = false;
+      mesaj('');
+      if (!l.pro) lisansCiz(await sor('denemeKullan'));
+    } catch { mesaj(dur.signal.aborted ? P.ozet.durdu : P.ozet.hata); }
+    finally {
+      p.mesgul = false;
+      if (pro === p) { q('ozet-yap').hidden = false; q('ozet-iptal').hidden = true; }
+    }
+  }
+
   async function proCalistir(mod) {
     if (!pro || pro.mesgul) return;
     const p = pro, q = id => p.el.querySelector('#' + id);
     const mesaj = t => { if (pro === p) q('pro-mesaj').textContent = t; };
     p.mesgul = true;
     try {
-      const bas = zamanOku(q('bas').value), son = zamanOku(q('son').value);
-      if (Number.isNaN(bas) || Number.isNaN(son)) return mesaj(P.badRange);
-      const secili = [...p.el.querySelectorAll('[data-kisi]')].filter(k => k.checked).map(k => p.kisiler[k.dataset.kisi].ad);
-      const d = suz(kaynak?.canli ? await veriAl() : p.d, { // toplantı sürerken panel açıldıktan sonraki konuşmalar da girer
-        bas, son, kisiler: secili.length === p.kisiler.length ? null : new Set(secili) });
-      const adet = [...siraliKayitlar(d)].filter(k => k.tur === 'konusma').length;
-      if (!adet) return mesaj(P.empty);
+      const d = await secim(p, mesaj);
+      if (!d) return;
+      const adet = siraliKayitlar(d).filter(k => k.tur === 'konusma').length;
 
       const l = await sor('durum');
       if (l.hata) return mesaj(hataMetni(l.hata));
@@ -902,8 +1094,7 @@
   const T = P.isler;
   let isPanel = null; // { el, url, adaylar }
 
-  const isleriOku = async () => Object.entries(await chrome.storage.local.get(null))
-    .filter(([k]) => k.startsWith(IS_ON)).map(([id, i]) => ({ ...i, id }));
+  const isleriOku = async () => (await K.onekliOku(IS_ON)).map(([id, i]) => ({ ...i, id }));
   const acikIsler = l => isSirala(l).filter(i => !i.bitti);
 
   // Kayda dönüş linki: adresteki diğer parametreler saklanmaz
@@ -1066,6 +1257,9 @@
         .y[hidden] { display:none; }
         .y a { color:var(--vy); background:var(--v); border-radius:6px; padding:6px 10px; font-weight:600; text-decoration:none; }
         .y a:hover { background:var(--vk); }
+        #uyari { max-width:360px; box-shadow:0 4px 16px rgba(0,0,0,.3), inset 0 0 0 2px #FFB4A8; }
+        #uyari a { flex:none; }
+        #uyari a[hidden] { display:none; }
         #sonra { background:transparent; color:#bbb; padding:6px 8px; font-weight:400; }
         #sonra:hover { background:#262C49; }
         .p { box-sizing:border-box; width:412px; max-width:calc(100vw - 40px); max-height:calc(100vh - 110px); overflow:auto;
@@ -1093,6 +1287,12 @@
         .sade:hover { background:#262C49; }
         #pro-mesaj { margin:10px 0 0; font-weight:600; }
         #pro-mesaj:empty { display:none; }
+        #ozet-mesaj { margin:6px 0 0; font-weight:600; }
+        #ozet-mesaj:empty { display:none; }
+        #ozet-metin { white-space:pre-wrap; max-height:220px; overflow:auto; margin:8px 0 4px; padding:10px; border-radius:6px; background:#1D2239; overflow-wrap:anywhere; }
+        #ozet small, #ozet-kopya { display:block; }
+        #ozet small { margin-top:4px; }
+        #ozet-kopya { padding-left:0; }
         .zm { display:flex; align-items:center; gap:8px; margin-bottom:8px; cursor:pointer; }
         .zm input { accent-color:var(--v); margin:0; }
         #duz-form input { flex:1; min-width:0; }
@@ -1140,6 +1340,7 @@
         <a href="${AYAR.formlar.gorus}" target="_blank" rel="noopener" id="gorus">${S.feedback}</a>
         <button id="sonra">${S.later}</button>
       </div>
+      <div class="y" id="uyari" role="alert" hidden><span></span><a href="${AYAR.formlar.gorus}" target="_blank" rel="noopener">${S.uyari.bildir}</a><button>${S.uyari.tamam}</button></div>
       <div class="p" id="pro-panel" role="dialog" aria-label="${xe(AYAR.ad)} Pro" hidden></div>
       <div class="p" id="is-panel" role="dialog" aria-label="${T.baslik}" hidden></div>
       <div class="k">
@@ -1159,6 +1360,7 @@
     kok.getElementById('sonra').addEventListener('click', yorumKapat);
     kok.getElementById('puan').addEventListener('click', yorumKapat);
     kok.getElementById('gorus').addEventListener('click', yorumKapat);
+    kok.querySelector('#uyari button').addEventListener('click', () => { kok.getElementById('uyari').hidden = true; });
     kok.getElementById('pro')?.addEventListener('click', () => proAc(kok.getElementById('pro-panel')));
     kok.getElementById('takip')?.addEventListener('click', () => isAc(kok.getElementById('is-panel')));
     kok.getElementById('boyut')?.addEventListener('click', e => {
@@ -1181,11 +1383,26 @@
     isPanel = null;
     durumEl = null;
     yorumEl = null;
+    sonSorun = null;
   }
 
   // Toplantı sürerken durum satırı; indirme gibi bir iletiden sonra o ileti bir süre kalır
   let canliYazi = '', iletiAn = 0;
+  let sonSorun = null;
+  // Sorun değişince bir kez gösterilir; kullanıcı kapatırsa aynı sorun için yeniden açılmaz
+  function uyariCiz() {
+    const el = document.getElementById(KOK_ID)?.shadowRoot.getElementById('uyari');
+    const s = canli?.sorun() || null;
+    if (!el || s === sonSorun) return;
+    sonSorun = s;
+    el.hidden = !s;
+    if (!s) return;
+    el.querySelector('span').textContent = S.uyari[s](canli.kayitlar().length);
+    el.querySelector('a').hidden = s !== 'okunmuyor';
+  }
+
   function canliDurum() {
+    uyariCiz();
     if (!canli || !durumEl || calisiyor) return;
     if (durumEl.textContent !== canliYazi) {
       if (!iletiAn) iletiAn = Date.now();

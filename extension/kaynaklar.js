@@ -9,8 +9,12 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
   const duz = s => (s || '').replace(/\s+/g, ' ').trim();
 
   const CANLI_ON = 'canli:';
+  const ARSIV = 'arsiv';                 // true: toplantılar silinmeden saklanır (kullanıcı arsiv.html'de açar)
   const GUN = 24 * 60 * 60 * 1000;
   const SAKLAMA = 7 * GUN;               // canlı toplantı bu kadar süre saklanır
+  const KAPANDI_SURE = 8 * 1000;         // altyazı kaybolduktan bu kadar sonra uyarılır
+  const SESSIZ_SURE = 5 * 60 * 1000;     // bu kadar süre yeni konuşma gelmezse uyarılır
+  const OKUNMAYAN_ESIK = 4;              // okunamayan altyazı bu kadar kez değişirse uyarılır
   const DEVAM_SURE = 2 * 60 * 60 * 1000; // sayfa yenilenirse aynı toplantıya bu kadar süre içinde devam edilir
 
   // ---------- Sayfa tanıma ----------
@@ -146,11 +150,28 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
     return d;
   }
 
+  // ---------- Depo ----------
+  // Arşiv büyüyebilir; başka kayıtlar okunurken bütün toplantılar belleğe alınmasın
+  async function onekliOku(on) {
+    const d = depo();
+    const anahtarlar = (d.getKeys ? await d.getKeys() : Object.keys(await d.get(null))).filter(k => k.startsWith(on));
+    return anahtarlar.length ? Object.entries(await d.get(anahtarlar)) : [];
+  }
+
+  // Hazır bir kaydın transkriptini arşive koyar; aynı kayıt yeniden okunursa eskisinin yerine geçer
+  async function arsivle(yer, adres, baslik, kayitlar) {
+    if (!kayitlar.length || !(await depo().get(ARSIV))[ARSIV]) return;
+    const anahtar = 'kayit:' + adres, simdi = Date.now();
+    const eski = (await onekliOku(CANLI_ON)).find(([, v]) => v.anahtar === anahtar);
+    await depo().set({ [eski ? eski[0] : CANLI_ON + crypto.randomUUID()]: {
+      yer, anahtar, baslik, adres, bas: eski ? eski[1].bas : simdi, son: simdi, kayitlar, kalici: true,
+    } });
+  }
+
   // ---------- Kelime ve ad düzeltmeleri ----------
   // Her düzeltme ayrı bir depo kaydıdır (duz:<uuid> = { yanlis, dogru, eklendi }) ve bütün toplantılara uygulanır.
   const DUZ_ON = 'duz:';
-  const duzeltmeleriOku = async () => Object.entries(await depo().get(null))
-    .filter(([k]) => k.startsWith(DUZ_ON)).map(([id, x]) => ({ ...x, id })).sort((a, b) => a.eklendi - b.eklendi);
+  const duzeltmeleriOku = async () => (await onekliOku(DUZ_ON)).map(([id, x]) => ({ ...x, id })).sort((a, b) => a.eklendi - b.eklendi);
 
   // Meet, kullanıcının kendisini "You" diye yazar. Bu sözcükler konuşmada da geçtiği için yalnızca konuşmacı adında değişir.
   const KENDI_RE = /^(you|sen|siz|vous|tú|usted|du|sie|você|voi|tu|jij|u|あなた)$/i;
@@ -315,6 +336,7 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
   function dinle(kaynak, bilinmeyen, degisti) {
     const yer = kaynak.yer;
     const bolgeBul = () => (yer === 'meet' ? meetBolge(document) : zoomBolge(document));
+    let sonDegisim = Date.now(), bolgesiz = 0, okunmayan = 0, okunmayanMetin = '', depoHata = false;
     let oturum = null, bolge = null, id = null, baslik = '', yazilan = 0, bitti = false, bekleyen = null;
     const adlar = new Map(), sira = new Map();
 
@@ -331,8 +353,7 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
       const simdi = Date.now();
       let eski = null;
       try {
-        const hepsi = Object.entries(await depo().get(null));
-        eski = hepsi.filter(([k, v]) => k.startsWith(CANLI_ON) && v.anahtar === kaynak.anahtar && simdi - v.son < DEVAM_SURE)
+        eski = (await onekliOku(CANLI_ON)).filter(([, v]) => v.anahtar === kaynak.anahtar && simdi - v.son < DEVAM_SURE)
           .sort((a, b) => b[1].son - a[1].son)[0] || null;
       } catch { /* eklenti güncellendi: bellekte toplamaya devam et */ }
       if (bitti) return;
@@ -349,10 +370,11 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
       try {
         await depo().set({ [id]: {
           yer, anahtar: kaynak.anahtar, baslik: tamBaslik(), adres: location.origin + location.pathname,
-          bas: oturum.bas, son: Date.now(), kayitlar: kayitlar(),
+          bas: oturum.bas, son: Date.now(), kayitlar: kayitlar(), kalici: !!(await depo().get(ARSIV))[ARSIV],
         } });
         yazilan = surum;
-      } catch { /* depo yoksa veri bellekte duruyor */ }
+        depoHata = false;
+      } catch { depoHata = true; /* veri bellekte duruyor, kullanıcı uyarılır */ }
     }
 
     const tamBaslik = () => {
@@ -373,11 +395,28 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
       if (b) {
         const once = oturum.surum;
         if (yer === 'zoom') for (const [src, a] of zoomAdlar(document)) if (a) adlar.set(src, a);
-        oturum.isle(yer === 'meet' ? meetSatirlar(b) : zoomSatirlar(b));
+        const satirlar = yer === 'meet' ? meetSatirlar(b) : zoomSatirlar(b);
+        oturum.isle(satirlar);
+        // Altyazı alanındaki yazı değişip duruyor ama satır çıkmıyorsa sayfanın yapısı değişmiştir
+        const yazi = satirlar.length ? '' : duz(b.textContent);
+        if (!yazi) okunmayan = 0;
+        else if (yazi !== okunmayanMetin) okunmayan++;
+        okunmayanMetin = yazi;
         // Toplantı bitince sekme başlığı değişir; konuşma sürerken görülen başlık saklanır
-        if (oturum.surum !== once) baslik = toplantiAdi(yer, document.title);
-      }
+        if (oturum.surum !== once) { baslik = toplantiAdi(yer, document.title); sonDegisim = Date.now(); }
+        bolgesiz = 0;
+      } else bolgesiz ||= Date.now();
       degisti();
+    }
+    // Not alma sessizce durmasın: kullanıcıya gösterilecek sorun ya da null
+    function sorun() {
+      const n = oturum ? oturum.bloklar.length : 0, simdi = Date.now();
+      if (depoHata && n) return 'depo';
+      if (okunmayan >= OKUNMAYAN_ESIK) return 'okunmuyor';
+      if (!n) return null; // henüz başlamadı, durum satırı ne yapılacağını zaten söylüyor
+      // Zoom altyazı kutusunu sessizlikte de kaldırabilir, orada yalnızca süreye bakılır
+      if (yer === 'meet' && bolgesiz && simdi - bolgesiz > KAPANDI_SURE) return 'kapandi';
+      return simdi - sonDegisim > SESSIZ_SURE ? 'sessiz' : null;
     }
     const gozcu = new MutationObserver(() => {
       if (!bekleyen) bekleyen = setTimeout(() => { bekleyen = null; tara(); }, 150);
@@ -393,13 +432,14 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
       baslik: tamBaslik,
       kayitlar,
       acikMi: () => !!bolge,
+      sorun,
       adsizMi: () => yer === 'zoom' && !!oturum && oturum.bloklar.some(b => !adlar.get(b.kisi) && !oturum.eskiKisiler.has(b.kisi)),
       kapat() { ayril(); bitti = true; gozcu.disconnect(); clearInterval(saat); clearInterval(kayitSaati); removeEventListener('pagehide', ayril); },
     };
   }
 
   return {
-    CANLI_ON, SAKLAMA, DUZ_ON, duzeltmeleriOku, duzeltici, bul, birlestir, yeniOturum, durumYap, toplantiAdi, dinle,
+    CANLI_ON, SAKLAMA, ARSIV, DUZ_ON, onekliOku, arsivle, duzeltmeleriOku, duzeltici, bul, birlestir, yeniOturum, durumYap, toplantiAdi, dinle,
     meetBolge, meetSatirlar, zoomBolge, zoomSatirlar, zoomAdlar, zoomKayitSatiri, zoomKayitTopla, sureOku,
   };
 })();

@@ -1,6 +1,6 @@
 (() => {
   const { ad, yerler, formlar } = globalThis.TS_CONFIG;
-  const { CANLI_ON } = globalThis.TS_KAYNAK;
+  const { CANLI_ON, ARSIV, onekliOku } = globalThis.TS_KAYNAK;
   const S = globalThis.TS_TR ? {
     stream: ['Microsoft Teams / Stream', 'SharePoint\'teki kayıt sayfasında çalışır'],
     meet: 'Toplantı sırasında altyazıları not alır',
@@ -10,6 +10,8 @@
     red: y => `İzin verilmedi, ${y} kapalı kaldı.`,
     gecmis: 'Son toplantılar',
     not: 'Canlı toplantılar yalnızca bu tarayıcıda durur, 7 gün sonra silinir.',
+    notArsiv: 'Toplantılar yalnızca bu tarayıcıda durur, sen silene kadar kalır.',
+    arsiv: 'Toplantılarda ara',
     sil: 'Sil',
     gorus: 'Görüş yaz',
   } : {
@@ -21,6 +23,8 @@
     red: y => `Access was not given, so ${y} stays off.`,
     gecmis: 'Recent meetings',
     not: 'Live meetings are kept only in this browser and deleted after 7 days.',
+    notArsiv: 'Meetings are kept only in this browser until you delete them.',
+    arsiv: 'Search your meetings',
     sil: 'Delete',
     gorus: 'Send feedback',
   };
@@ -35,7 +39,7 @@
   document.title = ad;
   q('ad').textContent = ad;
   q('gecmis-baslik').textContent = S.gecmis;
-  q('gecmis-not').textContent = S.not;
+  q('arsiv').textContent = S.arsiv;
   q('gorus').textContent = S.gorus;
   q('gorus').href = formlar.gorus;
   if (location.search === '?sekme') document.querySelector('main').classList.add('sekme');
@@ -64,8 +68,8 @@
   }
 
   async function gecmisCiz() {
-    const l = Object.entries(await chrome.storage.local.get(null))
-      .filter(([k, v]) => k.startsWith(CANLI_ON) && v.kayitlar.length).sort((a, b) => b[1].son - a[1].son);
+    q('gecmis-not').textContent = (await chrome.storage.local.get(ARSIV))[ARSIV] ? S.notArsiv : S.not;
+    const l = (await onekliOku(CANLI_ON)).filter(([, v]) => v.kayitlar.length).sort((a, b) => b[1].son - a[1].son).slice(0, 10);
     q('gecmis').hidden = !l.length;
     q('toplantilar').replaceChildren(...l.map(([id, t]) => {
       const sil = yap('button', { className: 'sade', textContent: '✕' });

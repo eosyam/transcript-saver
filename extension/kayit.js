@@ -14,7 +14,7 @@
     const duzelt = duzeltici(await duzeltmeleriOku());
     const bolumler = [];
     let onceki = null, bolum = null;
-    for (const [ham, sn, metin] of t.kayitlar) {
+    for (const [i, [ham, sn, metin]] of t.kayitlar.entries()) {
       const kisi = duzelt.ad(ham);
       if (kisi !== onceki) {
         bolum = document.createElement('section');
@@ -26,6 +26,7 @@
         onceki = kisi;
       }
       const p = document.createElement('p');
+      p.id = 's' + i;
       p.textContent = duzelt.metin(metin);
       bolum.append(p);
     }
@@ -33,4 +34,7 @@
   }
   chrome.storage.onChanged.addListener(d => { if (Object.keys(d).some(k => k.startsWith(DUZ_ON))) ciz(); });
   await ciz();
+  // Aramadan gelindiyse bulunan cümleye gider
+  const hedef = /^#s\d+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+  if (hedef) { hedef.classList.add('hedef'); hedef.scrollIntoView({ block: 'center' }); }
 })();

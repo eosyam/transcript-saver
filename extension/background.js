@@ -103,11 +103,11 @@ async function yerleriEsitle() {
   }
 }
 
-// Süresi dolan canlı toplantı kayıtlarını siler
+// Süresi dolan canlı toplantı kayıtlarını siler; arşive alınanlara dokunmaz
 async function eskileriSil() {
-  const { CANLI_ON, SAKLAMA } = globalThis.TS_KAYNAK;
-  const eski = Object.entries(await chrome.storage.local.get(null))
-    .filter(([k, v]) => k.startsWith(CANLI_ON) && Date.now() - v.son > SAKLAMA).map(([k]) => k);
+  const { CANLI_ON, SAKLAMA, onekliOku } = globalThis.TS_KAYNAK;
+  const eski = (await onekliOku(CANLI_ON))
+    .filter(([, v]) => !v.kalici && Date.now() - v.son > SAKLAMA).map(([k]) => k);
   if (eski.length) await chrome.storage.local.remove(eski);
 }
 
