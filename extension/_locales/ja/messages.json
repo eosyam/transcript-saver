@@ -1,8 +1,0 @@
-{
-  "extName": {
-    "message": "FoxeyGPT：Teams・Google Meet・Zoom の会議アシスタント"
-  },
-  "extDescription": {
-    "message": "Teams の録画の文字起こしと、Google Meet・Zoom のライブ字幕を Word・TXT・SRT に保存。内容がブラウザの外に送信されることはありません。"
-  }
-}
