@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "KapGPT : exporter les transcriptions Teams (TXT, Word, SRT)"
+    "message": "FoxeyGPT : exporter les transcriptions Teams (TXT, Word, SRT)"
   },
   "extDescription": {
     "message": "Chaque mot, en un clic. Enregistrez la transcription complète d'un enregistrement Teams ou Stream en TXT, Word ou SRT."

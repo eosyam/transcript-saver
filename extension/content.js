@@ -61,6 +61,22 @@
         ['Kısa özet', 'Aşağıdaki toplantı transkriptini, toplantıya katılmamış biri için en fazla 10 maddede özetle.'],
         ['Gereksinim listesi', 'Aşağıdaki toplantı transkriptinden gereksinimleri çıkar. Her biri için: gereksinim, isteyen kişi, gerekçe, transkriptteki zaman. Belirsiz ya da çelişen noktaları ayrıca listele.'],
       ],
+      isler: {
+        ac: 'Takip',
+        ac2: n => `Takip, ${n} işin günü geldi ya da geçti`,
+        baslik: 'İş takibi',
+        is: 'Yapılacak iş', kim: 'Sorumlu', tarih: 'Son tarih', ekle: 'Ekle',
+        bul: 'Transkriptte iş ara',
+        bulundu: n => `${n} cümle iş gibi duruyor. Forma almak için birine bas`,
+        bulunamadi: 'İş gibi duran bir cümle bulunamadı. Kendin yazıp ekleyebilirsin',
+        bosIs: 'Önce yapılacak işi yaz',
+        eklendi: 'Eklendi',
+        bos: 'Henüz iş yok. Yazıp ekle ya da transkriptte ara.',
+        kopyala: 'Açık işleri kopyala', kopyalandi: 'Açık işler kopyalandı', acikYok: 'Açık iş yok',
+        sil: 'Sil', gecti: 'Gecikti', bugun: 'Bugün',
+        not: 'Liste yalnızca bu tarayıcıda saklanır.',
+        needPro: 'Yeni iş eklemek için Pro gerekiyor. Pro düğmesinden alabilirsin',
+      },
       promptRule: 'Yalnızca transkriptte geçen bilgiyi kullan. Sorumlu ya da tarih söylenmemişse "belirtilmedi" yaz. Yanıtı transkriptin dilinde ver.',
     },
   } : {
@@ -118,6 +134,22 @@
         ['Short summary', 'Summarize the meeting transcript below in at most 10 bullet points for someone who was not there.'],
         ['Requirements list', 'Extract the requirements from the meeting transcript below. For each: requirement, who asked for it, reason, time in the transcript. List unclear or conflicting points separately.'],
       ],
+      isler: {
+        ac: 'Follow-up',
+        ac2: n => `Follow-up, ${n} due or overdue`,
+        baslik: 'Follow-up',
+        is: 'Task', kim: 'Owner', tarih: 'Due date', ekle: 'Add',
+        bul: 'Find tasks in transcript',
+        bulundu: n => `${n} ${n === 1 ? 'sentence sounds' : 'sentences sound'} like a task. Click one to use it`,
+        bulunamadi: 'No sentence sounds like a task. You can type one yourself',
+        bosIs: 'Write the task first',
+        eklendi: 'Added',
+        bos: 'No tasks yet. Type one or look in the transcript.',
+        kopyala: 'Copy open tasks', kopyalandi: 'Open tasks copied', acikYok: 'No open tasks',
+        sil: 'Delete', gecti: 'Overdue', bugun: 'Today',
+        not: 'This list is stored only in this browser.',
+        needPro: 'Adding tasks needs Pro. Click Pro to get it',
+      },
       promptRule: 'Use only what is said in the transcript. If an owner or date was not stated, write "not stated". Answer in the language of the transcript.',
     },
   };
@@ -345,6 +377,32 @@
 
   const aiYap = (d, baslik, komut, kural) => `${komut}\n${kural}\n\n--- ${baslik} ---\n\n${txtYap(d, baslik).metin}`;
 
+  // ---------- İş takibi: saf işlevler ----------
+  // Model yok: yalnızca iş gibi duran cümle kalıpları aranır, kararı kullanıcı verir.
+  const kalip = (...p) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${p.join('|')})(?![\\p{L}\\p{N}])`, 'iu');
+  const BEN_RE = kalip("I['’]ll", 'I will', "I['’]m going to", 'let me', '\\p{L}{2,}(?:acağım|eceğim|ayım|eyim)');
+  const IS_RE = kalip("we['’]ll", 'we will', 'needs? to', '(?:can|could|will) you', 'action items?', 'follow[ -]up', 'to-?do',
+    '\\p{L}{2,}(?:acağız|eceğiz|acaksın|eceksin|ılacak|ilecek|ulacak|ülecek)', '\\p{L}+[ae]r m[ıi]s[ıi]n(?:[ıi]z)?', 'aksiyon', 'lazım', 'gerekiyor');
+
+  function isAdaylari(d, enFazla = 30) {
+    const a = [];
+    for (const k of siraliKayitlar(d)) {
+      if (k.tur !== 'konusma') continue;
+      for (const c of k.metin.split(/(?<=[.!?…])\s+/)) {
+        const ben = BEN_RE.test(c);
+        // "Ben yaparım" diyen kişi sorumludur; diğer kalıplarda sorumlu cümleden belli olmaz
+        if (ben || IS_RE.test(c)) a.push({ metin: c.trim().slice(0, 300), kim: ben ? k.konusmaci : '', sn: k.sn });
+        if (a.length === enFazla) return a;
+      }
+    }
+    return a;
+  }
+
+  const gunYaz = t => `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`; // yerel gün, date alanıyla aynı biçim
+  // Açık işler önce, yakın tarihli olan üstte, tarihsizler sonda
+  const isSirala = l => [...l].sort((a, b) => a.bitti - b.bitti || (a.tarih || '9999').localeCompare(b.tarih || '9999') || a.eklendi - b.eklendi);
+  const isMetni = l => l.map(i => `- ${i.metin}${i.kim ? ` | ${i.kim}` : ''}${i.tarih ? ` | ${i.tarih}` : ''} (${i.toplanti})`).join('\n');
+
   // --- Minimal .docx üretimi (kütüphanesiz, sıkıştırmasız zip) ---
   const CRC_TABLO = (() => {
     const t = new Uint32Array(256);
@@ -425,7 +483,7 @@
 
   // Test kancası (sayfada etkisiz)
   if (typeof globalThis !== 'undefined' && globalThis.__TS_TEST__) {
-    Object.assign(globalThis.__TS_TEST__, { yeniDurum, ayristir, siraliKayitlar, txtYap, srtYap, docxYap, suz, paylar, zamanOku, mdYap, vttYap, csvYap, aiYap, S });
+    Object.assign(globalThis.__TS_TEST__, { yeniDurum, ayristir, siraliKayitlar, txtYap, srtYap, docxYap, suz, paylar, zamanOku, mdYap, vttYap, csvYap, aiYap, isAdaylari, isSirala, isMetni, gunYaz, S });
     return;
   }
 
@@ -581,6 +639,7 @@
 
   async function proAc(el) {
     if (pro) return proKapat();
+    isKapat();
     if (calisiyor) return;
     calisiyor = true;
     let d;
@@ -672,6 +731,139 @@
     } finally { p.mesgul = false; }
   }
 
+  // ---------- İş takibi paneli ----------
+  // Her iş ayrı bir depo kaydıdır; iki sekme aynı anda yazarsa birbirinin işini silmez.
+  const IS_ON = 'is:';
+  const T = P.isler;
+  let isPanel = null; // { el, url, adaylar }
+
+  const isleriOku = async () => Object.entries(await chrome.storage.local.get(null))
+    .filter(([k]) => k.startsWith(IS_ON)).map(([id, i]) => ({ ...i, id }));
+  const acikIsler = l => isSirala(l).filter(i => !i.bitti);
+
+  // Kayda dönüş linki: adresteki diğer parametreler saklanmaz
+  function kayitAdresi() {
+    const u = new URL(location.href), id = u.searchParams.get('id');
+    return u.origin + u.pathname + (id ? '?id=' + encodeURIComponent(id) : '');
+  }
+
+  function isKapat() {
+    if (!isPanel) return;
+    isPanel.el.hidden = true;
+    isPanel.el.replaceChildren();
+    isPanel = null;
+  }
+
+  async function isCiz() {
+    const dugme = document.getElementById(KOK_ID)?.shadowRoot.getElementById('takip');
+    if (!dugme) return;
+    let l;
+    try { l = await isleriOku(); }
+    catch { if (isPanel) isPanel.el.querySelector('#is-mesaj').textContent = P.reload; return; }
+    const bugun = gunYaz(new Date());
+    const gelen = l.filter(i => !i.bitti && i.tarih && i.tarih <= bugun).length;
+    dugme.textContent = gelen ? `${T.ac} (${gelen})` : T.ac;
+    dugme.setAttribute('aria-label', gelen ? T.ac2(gelen) : T.ac);
+    if (!isPanel) return;
+    isPanel.el.querySelector('#is-kopya').hidden = !l.length;
+    isPanel.el.querySelector('#is-liste').innerHTML = l.length ? isSirala(l).map(i => {
+      const gec = !i.bitti && i.tarih && i.tarih < bugun, bu = !i.bitti && i.tarih === bugun;
+      const tarih = i.tarih ? new Date(i.tarih + 'T00:00').toLocaleDateString(navigator.language, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      return `<li class="${i.bitti ? 'bitti' : ''}"><label><input type="checkbox" data-bitti="${xe(i.id)}"${i.bitti ? ' checked' : ''}><span class="im">${xe(i.metin)}</span></label>
+        <button class="sade" data-sil="${xe(i.id)}" aria-label="${T.sil}: ${xe(i.metin)}">✕</button>
+        <small>${[i.kim && xe(i.kim), tarih && (gec ? `<b class="gec">${T.gecti}: ${tarih}</b>` : bu ? `<b>${T.bugun}</b>` : tarih), `<a href="${xe(i.adres)}" target="_blank" rel="noopener">${xe(i.toplanti)}</a>`].filter(Boolean).join(' · ')}</small></li>`;
+    }).join('') : `<li><small>${T.bos}</small></li>`;
+  }
+
+  function isAc(el) {
+    if (isPanel) return isKapat();
+    proKapat();
+    const kisiler = onbellek.url === location.href && onbellek.durum ? paylar(onbellek.durum) : [];
+    const secenek = l => l.map(k => `<option value="${xe(k.ad)}"></option>`).join('');
+    el.innerHTML = `
+      <div class="pb"><b>${T.baslik}</b><button class="sade kapat" aria-label="${P.close}">✕</button></div>
+      <form id="is-form"><input id="is-metin" maxlength="300" aria-label="${T.is}" placeholder="${T.is}" autocomplete="off">
+        <div class="sr"><input id="is-kim" maxlength="100" list="is-kisiler" aria-label="${T.kim}" placeholder="${T.kim}" autocomplete="off"><input id="is-tarih" type="date" aria-label="${T.tarih}" title="${T.tarih}"><button>${T.ekle}</button></div>
+        <datalist id="is-kisiler">${secenek(kisiler)}</datalist></form>
+      <button class="sade" id="is-bul">${T.bul}</button>
+      <p id="is-mesaj" role="status"></p>
+      <div id="is-aday"></div>
+      <ul id="is-liste"></ul>
+      <button class="sade" id="is-kopya" hidden>${T.kopyala}</button>
+      <small>${T.not}</small>`;
+    el.hidden = false;
+    const p = isPanel = { el, url: location.href, adaylar: [] };
+    const q = id => el.querySelector('#' + id);
+    const mesaj = t => { if (isPanel === p) q('is-mesaj').textContent = t; };
+    const dene = f => async e => { try { await f(e); } catch { mesaj(P.reload); } };
+
+    el.querySelector('.kapat').addEventListener('click', isKapat);
+    q('is-form').addEventListener('submit', e => { e.preventDefault(); isEkle(p, q, mesaj).catch(() => mesaj(P.reload)); });
+
+    q('is-bul').addEventListener('click', async () => {
+      if (calisiyor) return;
+      calisiyor = true;
+      try {
+        const d = await veriAl();
+        if (isPanel !== p) return;
+        q('is-kisiler').innerHTML = secenek(paylar(d));
+        p.adaylar = isAdaylari(d);
+        q('is-aday').innerHTML = p.adaylar.map((a, i) => `<button data-aday="${i}"><small>${zaman(a.sn)}${a.kim ? ' · ' + xe(a.kim) : ''}</small>${xe(a.metin)}</button>`).join('');
+        mesaj(p.adaylar.length ? T.bulundu(p.adaylar.length) : T.bulunamadi);
+      } catch (e) { mesaj(e.message); }
+      finally { calisiyor = false; durum(''); }
+    });
+    q('is-aday').addEventListener('click', e => {
+      const a = p.adaylar[e.target.closest('[data-aday]')?.dataset.aday];
+      if (!a) return;
+      q('is-metin').value = a.metin;
+      q('is-kim').value = a.kim;
+      q('is-metin').focus();
+    });
+    q('is-liste').addEventListener('change', dene(async e => {
+      const id = e.target.dataset.bitti, bitti = e.target.checked;
+      if (!id) return;
+      const i = (await chrome.storage.local.get(id))[id];
+      if (i) await chrome.storage.local.set({ [id]: { ...i, bitti } });
+      await isCiz();
+    }));
+    q('is-liste').addEventListener('click', dene(async e => {
+      const id = e.target.dataset.sil;
+      if (!id) return;
+      await chrome.storage.local.remove(id);
+      await isCiz();
+    }));
+    q('is-kopya').addEventListener('click', dene(async () => {
+      const l = acikIsler(await isleriOku());
+      if (!l.length) return mesaj(T.acikYok);
+      try { await navigator.clipboard.writeText(isMetni(l)); mesaj(T.kopyalandi); }
+      catch { mesaj(S.copyFailed); }
+    }));
+    isCiz();
+  }
+
+  // Yalnızca ekleme Pro ister; kullanıcının kendi listesi lisans bitse de açık kalır
+  async function isEkle(p, q, mesaj) {
+    const metin = q('is-metin').value.trim();
+    if (!metin) return mesaj(T.bosIs);
+    if (p.mesgul) return;
+    p.mesgul = true;
+    try {
+      const l = await sor('durum');
+      if (l.hata) return mesaj(hataMetni(l.hata));
+      if (!l.pro && (l.lisansli || !l.kalan)) return mesaj(T.needPro);
+      await chrome.storage.local.set({ [IS_ON + crypto.randomUUID()]: {
+        metin, kim: q('is-kim').value.trim(), tarih: q('is-tarih').value, bitti: false, eklendi: Date.now(),
+        toplanti: baslikAl().slice(0, 200), adres: kayitAdresi(),
+      } });
+      const kalan = l.pro ? null : (await sor('denemeKullan')).kalan;
+      if (isPanel !== p) return;
+      for (const id of ['is-metin', 'is-kim', 'is-tarih']) q(id).value = '';
+      mesaj(T.eklendi + (kalan === null || kalan === undefined ? '' : `. ${kalan ? P.left(kalan) : P.none}`));
+      await isCiz();
+    } finally { p.mesgul = false; }
+  }
+
   // ---------- Arayüz ----------
   function arayuzEkle() {
     if (document.getElementById(KOK_ID)) return;
@@ -732,6 +924,29 @@
         .ls .al { background:var(--v); color:var(--vy); border-radius:6px; padding:7px 10px; font-weight:600; text-decoration:none; }
         #pro { background:transparent; color:var(--y); box-shadow:inset 0 0 0 1px #888; }
         #pro:hover { background:#3d2a23; }
+        #takip { background:transparent; color:var(--y); box-shadow:inset 0 0 0 1px #888; }
+        #takip:hover, #is-aday button:hover { background:#3d2a23; }
+        .kapat { text-decoration:none; }
+        #is-form { margin:10px 0 4px; }
+        .p #is-metin { box-sizing:border-box; width:100%; margin-bottom:6px; }
+        #is-kim { flex:1; min-width:0; }
+        #is-tarih { color-scheme:dark; }
+        #is-bul, #is-kopya { padding-left:0; }
+        #is-mesaj { margin:6px 0; font-weight:600; }
+        #is-mesaj:empty { display:none; }
+        #is-aday { max-height:170px; overflow:auto; }
+        #is-aday button { display:block; width:100%; margin:0 0 4px; text-align:left; font-weight:400; background:#2a1812; color:var(--y); }
+        #is-aday small { display:block; }
+        #is-liste { list-style:none; margin:8px 0; padding:8px 0 0; border-top:1px solid #444; }
+        #is-liste li { display:grid; grid-template-columns:1fr auto; align-items:start; padding:4px 0; }
+        #is-liste label { display:flex; gap:8px; cursor:pointer; min-width:0; }
+        #is-liste input { accent-color:var(--v); margin:2px 0 0; flex:none; }
+        #is-liste small { grid-column:1; padding-left:21px; opacity:.85; overflow-wrap:anywhere; }
+        #is-liste a { color:inherit; }
+        #is-liste [data-sil] { text-decoration:none; padding:0 6px; }
+        .im { overflow-wrap:anywhere; }
+        .bitti .im { text-decoration:line-through; opacity:.6; }
+        .gec { color:var(--vk); }
         button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--y); outline-offset:1px; }
       </style>
       <div class="y" id="yorum" hidden>
@@ -740,13 +955,14 @@
         <button id="sonra">${S.later}</button>
       </div>
       <div class="p" id="pro-panel" role="dialog" aria-label="${xe(AYAR.ad)} Pro" hidden></div>
+      <div class="p" id="is-panel" role="dialog" aria-label="${T.baslik}" hidden></div>
       <div class="k">
         <span class="t" style="display:flex;align-items:center;gap:7px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="${AYAR.renk.vurgu}" d="M1.5 3H8V21H1.5ZM9.5 12L15.5 3H23L17 12L23 21H15.5ZM19 10.4H23V13.6H19Z"/></svg>${S.title}</span>
         <button data-mod="txt">TXT</button>
         <button data-mod="docx">Word</button>
         <button data-mod="srt">SRT</button>
         <button data-mod="kopya" id="kopya">${S.copy}</button>
-        ${proAcik ? `<button id="pro">${P.open}</button>` : ''}
+        ${proAcik ? `<button id="takip">${T.ac}</button><button id="pro">${P.open}</button>` : ''}
         <span id="durum"></span>
       </div>`;
     document.body.appendChild(host);
@@ -756,6 +972,8 @@
     kok.getElementById('sonra').addEventListener('click', yorumKapat);
     kok.getElementById('puan').addEventListener('click', yorumKapat);
     kok.getElementById('pro')?.addEventListener('click', () => proAc(kok.getElementById('pro-panel')));
+    kok.getElementById('takip')?.addEventListener('click', () => isAc(kok.getElementById('is-panel')));
+    if (proAcik) isCiz();
     // Alanlara yazarken oynatıcının klavye kısayolları (boşluk, m, k) çalışmasın
     for (const t of ['keydown', 'keyup', 'keypress']) kok.addEventListener(t, e => e.stopPropagation());
     kok.querySelectorAll('button[data-mod]').forEach(b => b.addEventListener('click', () => calistir(b.dataset.mod)));
@@ -764,6 +982,7 @@
   function arayuzKaldir() {
     document.getElementById(KOK_ID)?.remove();
     pro = null;
+    isPanel = null;
     durumEl = null;
     yorumEl = null;
   }
@@ -771,8 +990,11 @@
   // SharePoint sayfa içi gezinmelerinde butonları göster/gizle
   const kontrol = () => {
     if (pro && pro.url !== location.href) proKapat(); // başka kayda geçildi, panel eski transkripti gösteriyor
+    if (isPanel && isPanel.url !== location.href) isKapat();
     if (oynaticiSayfasiMi()) arayuzEkle(); else arayuzKaldir();
   };
+  // Başka sekmede eklenen ya da kapatılan işler burada da görünsün
+  if (proAcik) chrome.storage.onChanged.addListener(d => { if (Object.keys(d).some(k => k.startsWith(IS_ON))) isCiz(); });
   kontrol();
   setInterval(kontrol, 1500);
 })();

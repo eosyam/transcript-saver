@@ -1,6 +1,6 @@
 // Marka, renk ve ödeme ayarları tek yerde. Hem content.js hem background.js okur.
 globalThis.TS_CONFIG = {
-  ad: 'KapGPT',
+  ad: 'FoxeyGPT',
   renk: { vurgu: '#FF4B1F', vurguKoyu: '#FF6A45', vurguYazi: '#1A0D08', zemin: '#1A0D08', yazi: '#ffffff' },
   deneme: 3, // lisanssız Pro kullanım hakkı
   polar: {
