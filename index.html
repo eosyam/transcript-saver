@@ -26,9 +26,6 @@
   .eyebrow { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
   h1 { font-size: clamp(1.75rem, 4vw, 2.25rem); line-height: 1.2; margin: 0; font-weight: 650; }
   .meta { color: var(--muted); font-size: 14px; margin: 0; }
-  nav { display: flex; gap: 8px; flex-wrap: wrap; }
-  nav a { font: 500 13px/1 var(--font-mono); color: var(--fg); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; background: var(--surface); }
-  nav a:hover, nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
   .glance { background: var(--ok-bg); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 8px; }
   .glance h2 { font-size: 15px; margin: 0; color: var(--ok); font-weight: 600; }
   .glance ul, .item ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
@@ -57,8 +54,7 @@
     <div class="eyebrow">FoxeyGPT · Browser extension</div>
     <h1>Privacy Policy</h1>
     <p class="meta">Effective 11 October 2026 · Last updated 27 December 2026 · Applies to version 0.4.0 and later</p>
-    <nav aria-label="Language"><a href="#en">English</a><a href="#tr">Türkçe</a></nav>
-    <p class="meta">Looking for help? <a href="how-to-download-teams-transcript/">How to download a Microsoft Teams transcript</a> · <a href="how-to-download-teams-transcript/tr/" hreflang="tr" lang="tr">Teams transkripti nasıl indirilir</a> · <a href="blog/">All guides</a> · <a href="blog/tr/" hreflang="tr" lang="tr">Tüm rehberler</a></p>
+    <p class="meta">Looking for help? <a href="how-to-download-teams-transcript/">How to download a Microsoft Teams transcript</a> · <a href="blog/">All guides</a></p>
   </header>
 
   <section id="en" lang="en">
@@ -149,93 +145,6 @@
     <p class="muted">FoxeyGPT is an independent product. It is not affiliated with, sponsored or endorsed by OpenAI, Microsoft, Google or Zoom. Microsoft, SharePoint, Teams and Stream are trademarks of the Microsoft group of companies. Google Meet is a trademark of Google LLC. Zoom is a trademark of Zoom Communications, Inc.</p>
   </section>
 
-  <section id="tr" lang="tr">
-    <div class="glance">
-      <h2>Kısaca</h2>
-      <ul><li>Transkriptin tarayıcından çıkmaz.</li><li>FoxeyGPT'nin hesabı, analitiği ve izlemesi yoktur.</li><li>İçinde yapay zekâ modeli yoktur ve transkriptini internet üzerinden bir yapay zekâya göndermez. İsteğe bağlı özet, tarayıcının içindeki ve bilgisayarında çalışan yapay zekâyı kullanır.</li><li>Kayıt sayfalarında transkripti yalnızca bir butonuna bastığında okur. Sen açana kadar kapalı olan Google Meet ve Zoom toplantılarında ise altyazılar göründüğü sürece onları okur.</li><li>Ücretsiz özellikler hiçbir yere istek göndermez. Pro lisansı, ödeme sağlayıcımız Polar'da doğrulanır.</li><li>Bu web sitesi (eklenti değil) sayfa ziyaretlerini saymak için Google Analytics kullanır.</li></ul>
-    </div>
-
-    <h2 class="part">Gizlilik Politikası</h2>
-
-    <div class="item">
-      <h3>Biz kimiz</h3>
-      <p>Önceki adı Transcript Saver olan FoxeyGPT, bağımsız bir geliştiricinin yayımladığı bir tarayıcı eklentisidir.</p>
-    </div>
-
-    <div class="item">
-      <h3>Neyi okur</h3>
-      <p>Bir butona bastığında, açık olan Microsoft Stream / SharePoint kayıt sayfasındaki transkript metnini ve sayfa başlığını okur. Zoom'u açtıysan Zoom bulut kaydı sayfalarında da aynısını yapar. Bu veri sekmenin belleğinde kalır, sayfayı kapattığında ya da yenilediğinde silinir.</p>
-      <p>Google Meet ve Zoom, sen eklentinin penceresinden açıp Chrome'da erişime izin verene kadar kapalıdır. Açtıktan sonra, tarayıcındaki bir toplantıda altyazılar göründüğü sürece altyazıları, konuşanların adlarını, toplantının başlığını ve adresini okur. Zoom'da altyazıları kişilerle eşleştirmek için katılımcı listesindeki ve görüntü kutularındaki adları ve profil resmi adreslerini de okur. Ses ya da görüntü kaydetmez. Altyazı kapalıyken konuşma okumaz.</p>
-      <p>Bir toplantının notunu tutarken diğer katılımcılara haber ver ve bulunduğun yerdeki kurallara uy.</p>
-    </div>
-
-    <div class="item">
-      <h3>Neyi saklar</h3>
-      <p>Tarayıcında yalnızca şunları tutar:</p>
-      <ul><li>üçüncüye kadar kaç dosya kaydettiğin ve puan isteğinin gösterildiği bilgisi</li><li>kullandığın ücretsiz Pro denemesi sayısı</li><li>Pro kullanıyorsan lisans anahtarın, etkinleştirme numaran ve son kontrol zamanı</li><li>takip listesine iş eklersen işin metni, sorumlusu, son tarihi, bitip bitmediği, ne zaman eklendiği, kaydın ya da toplantının başlığı ve linki</li><li>kelime ya da ad düzeltmesi eklersen yanlış yazım, doğrusu ve ne zaman eklendiği</li><li>Google Meet ya da Zoom'u açtıysan canlı toplantının altyazılarından toplanan metin, konuşanların adları, zamanlar, toplantının başlığı ve adresi; böylece sekmeyi kapatınca kaybolmaz</li><li>"Saklamayı aç" seçeneğini kullanırsan bu tercihin ve kaydettiğin ya da kopyaladığın her kaydın transkripti, konuşanların adları, zamanlar, başlık ve link</li></ul>
-      <p>Canlı toplantı, son altyazıdan 7 gün sonra, eklenti bir sonraki çalıştığında silinir; kayıtların transkripti saklanmaz, içinden bir metin ancak onu iş ya da düzeltme olarak eklersen saklanır. "Saklamayı aç" seçeneğini kullanırsan canlı toplantılar ve kaydettiğin transkriptler sen silene kadar kalır. Bunların hepsi tarayıcında kalır, bize ya da Polar'a gönderilmez.</p>
-    </div>
-
-    <div class="item">
-      <h3>Neyi gönderir</h3>
-      <p>Ücretsiz özellikler hiçbir yere istek göndermez. Pro lisansı girdiğinde lisans anahtarın, ürün ve etkinleştirme numaraları ile "FoxeyGPT (Chrome)" ya da "FoxeyGPT (Edge)" etiketi, lisansı doğrulamak için ödeme sağlayıcımız Polar'a (<code>api.polar.sh</code>) gider. Lisans, kullanım sırasında yaklaşık haftada bir yeniden kontrol edilir. Her internet isteğinde olduğu gibi Polar IP adresini görür.</p>
-      <p>Transkript, sayfa adresi ve toplantı adı gönderilmez.</p>
-    </div>
-
-    <div class="item">
-      <h3>Geri bildirim</h3>
-      <p>"Görüş yaz" bağlantısı, yalnızca bastığında yeni sekmede kısa bir Google formu açar. Eklentiyi kaldırdığında tarayıcın, neden bıraktığını soran tek soruluk bir form açar. Yanıtlamak sana kalmıştır, sayfayı kapatabilirsin.</p>
-      <p>Eklenti bu bağlantılara hiçbir şey eklemez: transkript, toplantı adı ya da lisans anahtarı gitmez. Yazdıkların Google Forms üzerinden geliştiriciye ulaşır. Formu açmak Google'ın sitesini ziyaret etmektir ve <a href="https://policies.google.com/privacy">Google'ın gizlilik politikasına</a> tabidir. Yanıtına toplantı içeriği ya da isim yazma.</p>
-    </div>
-
-    <div class="item">
-      <h3>Dosyalar ve pano</h3>
-      <p>Kaydettiğin dosyalar tarayıcının indirme klasörüne gider. Kopyala ve "Yapay zekâ için kopyala" yalnızca bastığında metni panona koyar. Nereye yapıştıracağına sen karar verirsin. Bir yapay zekâ asistanına ya da başka bir hizmete yapıştırırsan o hizmetin kendi politikası geçerlidir.</p>
-    </div>
-
-    <div class="item">
-      <h3>Satın alma</h3>
-      <p>Ödeme Polar'ın sayfasında yapılır ve <a href="https://polar.sh/legal/privacy-policy">Polar'ın kendi gizlilik politikasına</a> tabidir. Eklenti kart bilgini görmez.</p>
-    </div>
-
-    <div class="item">
-      <h3>Verilerini silme</h3>
-      <p>Pro panelindeki "Lisansı bu cihazdan kaldır" bağlantısı lisans kaydını siler. Takip listesindeki her işi ve her düzeltmeyi kendi listesinden, her toplantıyı eklenti penceresindeki "Son toplantılar" bölümünden ya da "Toplantıların" sayfasından silebilirsin; o sayfada hepsini birden de silebilirsin. Google Meet ve Zoom'u aynı pencereden kapatabilirsin, bu erişimi de kaldırır. Eklentiyi kaldırdığında tarayıcıda sakladığı her şey silinir.</p>
-    </div>
-
-    <div class="item">
-      <h3>İzinler</h3>
-      <p><code>https://*.sharepoint.com/*</code> erişimi, araç çubuğunu oynatıcı sayfasında (<code>stream.aspx</code>) göstermek içindir. <code>storage</code> ve <code>unlimitedStorage</code> izinleri yukarıdaki kayıtlar içindir.</p>
-      <p><code>https://meet.google.com/*</code> ve <code>https://*.zoom.us/*</code> erişimi isteğe bağlıdır, yalnızca bunları açtığında istenir. <code>scripting</code> izni, açtıktan sonra araç çubuğunu o sayfalarda göstermek içindir.</p>
-    </div>
-
-    <div class="item">
-      <h3>Verilerin satılması</h3>
-      <p>Hiçbir veri satılmaz ve eklentiyle ilgisi olmayan bir amaçla, örneğin kredi değerlendirmesi için, kullanılmaz.</p>
-    </div>
-
-    <div class="item">
-      <h3>Çocuklar</h3>
-      <p>Eklenti bir iş verimliliği aracıdır ve çocuklara yönelik değildir.</p>
-    </div>
-
-    <div class="item">
-      <h3>Bu web sitesi</h3>
-      <p>Eklentinin kendisi analitik kullanmaz. Bu politikayı ve rehber sayfalarını barındıran web sitesi ise ziyaretleri saymak ve hangi sayfaların okunduğunu görmek için Google Analytics kullanır. Google Analytics, <a href="https://policies.google.com/privacy">Google'ın gizlilik politikası</a> kapsamında çerez bırakabilir ve yaklaşık konum, tarayıcı ve görüntülediğin sayfalar gibi teknik veriler toplayabilir. Eklentinin okuduğu hiçbir şeyle bağlantılı değildir; tarayıcı ayarların ya da bir içerik engelleyiciyle engelleyebilirsin.</p>
-    </div>
-
-    <div class="item">
-      <h3>Bu politikadaki değişiklikler</h3>
-      <p>Gelecekteki bir sürüm verileri farklı işlerse, bu sayfa o sürüm yayımlanmadan önce güncellenir ve yukarıdaki tarihler değişir.</p>
-    </div>
-
-    <div class="item">
-      <h3>İletişim</h3>
-      <p>Bu politikayla ilgili sorularını, eklentinin Chrome Web Store veya Microsoft Edge Add-ons sayfasındaki geliştirici iletişim bilgisi üzerinden iletebilirsin.</p>
-    </div>
-
-    <p class="muted">FoxeyGPT bağımsız bir üründür; OpenAI, Microsoft, Google veya Zoom ile bağlantılı değildir, onlar tarafından desteklenmez veya onaylanmaz. Microsoft, SharePoint, Teams ve Stream, Microsoft şirketler grubunun ticari markalarıdır. Google Meet, Google LLC'nin; Zoom, Zoom Communications, Inc.'in ticari markasıdır.</p>
-  </section>
 
   <footer>FoxeyGPT · Privacy Policy · Last updated 27 December 2026 · Also by the same developer: <a href="https://getstampcheck.com/">Stampcheck: free email HTML checker</a></footer>
 </div>

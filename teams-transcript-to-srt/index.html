@@ -7,9 +7,6 @@
 <meta name="description" content="Teams gives you transcripts as .vtt or .docx, but most video tools want .srt. Here is how I turn a Teams meeting transcript into SRT subtitles, by hand or in one click.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://eosyam.github.io/transcript-saver/teams-transcript-to-srt/">
-<link rel="alternate" hreflang="en" href="https://eosyam.github.io/transcript-saver/teams-transcript-to-srt/">
-<link rel="alternate" hreflang="tr" href="https://eosyam.github.io/transcript-saver/teams-transcript-to-srt/tr/">
-<link rel="alternate" hreflang="x-default" href="https://eosyam.github.io/transcript-saver/teams-transcript-to-srt/">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -52,7 +49,7 @@
    "name": "Will the SRT include speaker names?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Yes. FoxeyGPT writes the speaker name before each line, for example \"Ayşe Kaya: Let's start with the roadmap.\""
+    "text": "Yes. FoxeyGPT writes the speaker name before each line, for example \"Emma Clark: Let's start with the roadmap.\""
    }
   },
   {
@@ -124,7 +121,7 @@
   <header>
     <div class="eyebrow">FoxeyGPT · Guide</div>
     <h1>How to turn a Microsoft Teams transcript into SRT subtitles</h1>
-    <p class="meta">Updated 4 November 2026 · SubRip (.srt) and WebVTT (.vtt) · <a href="tr/" hreflang="tr" lang="tr">Türkçe</a></p>
+    <p class="meta">Updated 4 November 2026 · SubRip (.srt) and WebVTT (.vtt)</p>
   </header>
 
   <p>I record a meeting, want to put the video somewhere with subtitles, and hit the same wall every time: Teams hands me a <code>.vtt</code> file, but the video editor or LMS asks for <code>.srt</code>. The two formats are close cousins, so the fix is quick once you know the differences.</p>
@@ -158,7 +155,7 @@
       <li>Download the transcript as <code>.vtt</code> from the meeting's <strong>Recap → Transcript → Download</strong>. This works if you organized the meeting or were given permission.</li>
       <li>Open the file in a plain text editor and delete the <code>WEBVTT</code> line at the top.</li>
       <li>Replace the dot before the milliseconds with a comma in every time line (<code>00:00:05.120 --&gt; 00:00:08.400</code> becomes <code>00:00:05,120 --&gt; 00:00:08,400</code>). An editor with find and replace makes this one step.</li>
-      <li>Turn speaker tags like <code>&lt;v Ayşe Kaya&gt;</code> into plain text (<code>Ayşe Kaya: </code>) and remove the closing <code>&lt;/v&gt;</code>.</li>
+      <li>Turn speaker tags like <code>&lt;v Emma Clark&gt;</code> into plain text (<code>Emma Clark: </code>) and remove the closing <code>&lt;/v&gt;</code>.</li>
       <li>Number the cues 1, 2, 3… with a blank line between them, and save the file with a <code>.srt</code> extension.</li>
     </ol>
     <p class="muted">Free online VTT-to-SRT converters do steps 2–5 for you. Before you upload a work meeting to one, check your company's rules: the transcript leaves your computer.</p>
@@ -183,7 +180,7 @@
 <h3>Can I get SRT if I wasn't the meeting organizer?</h3>
 <p>The Download button in Recap is usually limited to the organizer. If you can open the recording page and see the transcript, FoxeyGPT can save it as SRT from there.</p>
 <h3>Will the SRT include speaker names?</h3>
-<p>Yes. FoxeyGPT writes the speaker name before each line, for example "Ayşe Kaya: Let's start with the roadmap."</p>
+<p>Yes. FoxeyGPT writes the speaker name before each line, for example "Emma Clark: Let's start with the roadmap."</p>
 <h3>Does it work for meetings that weren't transcribed?</h3>
 <p>No. Transcription has to be turned on during the meeting; there is nothing to convert otherwise.</p>
   </section>
