@@ -98,7 +98,7 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
   }
 
   // Bir toplantının birikimi. satirlar: [{ el, kisi, metin }], ekranda o an görünenler
-  function yeniOturum(bas, eskiKayitlar = []) {
+  function yeniOturum(bas, eskiKayitlar = [], satirSabit = false) {
     const bloklar = eskiKayitlar.map(([kisi, sn, metin]) => ({ kisi, metin, kesim: [{ i: 0, sn }], son: 0, el: null }));
     const elden = new WeakMap();
     let surum = 0;
@@ -119,8 +119,9 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
         if (blok) {
           if (blok.metin === metin || blok.gorunen === metin) { blok.son = simdi; continue; }
           let m = birlestir(blok.metin, metin);
-          // Konuşmanın ilk bir iki kelimesi çoğu zaman tamamen değişerek düzeltilir
-          if (m === null && simdi - blok.son < 1500 && kelimeler(blok.metin).length <= 3) m = metin;
+          // Konuşmanın ilk bir iki kelimesi çoğu zaman tamamen değişerek düzeltilir. Meet'te satır hep
+          // aynı konuşmaya aittir; Zoom aynı satıra yeni konuşma da yazabildiği için orada süreye bakılır.
+          if (m === null && (satirSabit || simdi - blok.son < 1500) && kelimeler(blok.metin).length <= 3) m = metin;
           if (m !== null) {
             blok.metin = m; blok.gorunen = metin; blok.son = simdi;
             blok.kesim = blok.kesim.filter(k => k.i === 0 || k.i < m.length);
@@ -358,7 +359,7 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
       } catch { /* eklenti güncellendi: bellekte toplamaya devam et */ }
       if (bitti) return;
       id = eski ? eski[0] : CANLI_ON + crypto.randomUUID();
-      oturum = yeniOturum(eski ? eski[1].bas : simdi, eski ? eski[1].kayitlar : []);
+      oturum = yeniOturum(eski ? eski[1].bas : simdi, eski ? eski[1].kayitlar : [], yer === 'meet');
       oturum.eskiKisiler = new Set(eski ? eski[1].kayitlar.map(k => k[0]) : []);
       baslik = eski ? eski[1].baslik : '';
       tara();
