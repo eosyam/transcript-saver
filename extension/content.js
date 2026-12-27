@@ -34,6 +34,7 @@
     fallbackTitle: 'toplanti',
     askRate: 'İşine yaradı mı?',
     rate: 'Chrome Web Store\'da puan ver ★',
+    feedback: 'Görüş yaz',
     later: 'Belki sonra',
     pro: {
       open: 'Pro',
@@ -118,6 +119,7 @@
     fallbackTitle: 'meeting',
     askRate: 'Did it save you time?',
     rate: 'Rate it on the Chrome Web Store ★',
+    feedback: 'Send feedback',
     later: 'Maybe later',
     pro: {
       open: 'Pro',
@@ -179,9 +181,11 @@
     },
   };
 
-  // Yorum isteği: yalnızca ilk başarılı indirmeden sonra, bir kez (tek bayrak: chrome.storage.local)
+  // Yorum isteği: YORUM_ESIK başarılı indirmeden sonra, herkese aynı biçimde ve yalnızca bir kez
   const YORUM_URL = 'https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln/reviews';
   const YORUM_BAYRAK = 'yorumSoruldu';
+  const YORUM_SAYAC = 'indirmeSayisi';
+  const YORUM_ESIK = 3;
 
   // ---------- Ayrıştırma ----------
   // Panel yapısı (her konuşmacı bloğu):
@@ -577,13 +581,16 @@
   let yorumEl = null;
   const durum = t => { if (durumEl) durumEl.textContent = t; };
 
-  // İlk başarılı indirmeden sonra bir kez nazikçe puan ister; hata verirse indirmeyi asla bozmaz
+  // Birkaç başarılı indirmeden sonra bir kez nazikçe puan ister; hata verirse indirmeyi asla bozmaz
   async function yorumIste() {
     try {
       if (!yorumEl || !globalThis.chrome?.storage?.local) return;
-      const kayit = await chrome.storage.local.get(YORUM_BAYRAK);
+      const kayit = await chrome.storage.local.get([YORUM_BAYRAK, YORUM_SAYAC]);
       if (kayit[YORUM_BAYRAK]) return;
+      const sayi = (kayit[YORUM_SAYAC] || 0) + 1;
+      if (sayi < YORUM_ESIK) { await chrome.storage.local.set({ [YORUM_SAYAC]: sayi }); return; }
       await chrome.storage.local.set({ [YORUM_BAYRAK]: true });
+      await chrome.storage.local.remove(YORUM_SAYAC);
       yorumEl.hidden = false;
     } catch { /* sessizce geç */ }
   }
@@ -1010,6 +1017,7 @@
       <div class="y" id="yorum" hidden>
         <span>${S.askRate}</span>
         <a href="${YORUM_URL}" target="_blank" rel="noopener" id="puan">${S.rate}</a>
+        <a href="${AYAR.formlar.gorus}" target="_blank" rel="noopener" id="gorus">${S.feedback}</a>
         <button id="sonra">${S.later}</button>
       </div>
       <div class="p" id="pro-panel" role="dialog" aria-label="${xe(AYAR.ad)} Pro" hidden></div>
@@ -1030,6 +1038,7 @@
     const yorumKapat = () => { yorumEl.hidden = true; };
     kok.getElementById('sonra').addEventListener('click', yorumKapat);
     kok.getElementById('puan').addEventListener('click', yorumKapat);
+    kok.getElementById('gorus').addEventListener('click', yorumKapat);
     kok.getElementById('pro')?.addEventListener('click', () => proAc(kok.getElementById('pro-panel')));
     kok.getElementById('takip')?.addEventListener('click', () => isAc(kok.getElementById('is-panel')));
     kok.getElementById('boyut')?.addEventListener('click', e => {

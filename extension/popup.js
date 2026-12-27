@@ -1,5 +1,5 @@
 (() => {
-  const { ad, yerler } = globalThis.TS_CONFIG;
+  const { ad, yerler, formlar } = globalThis.TS_CONFIG;
   const { CANLI_ON } = globalThis.TS_KAYNAK;
   const S = globalThis.TS_TR ? {
     stream: ['Microsoft Teams / Stream', 'SharePoint\'teki kayıt sayfasında çalışır'],
@@ -11,6 +11,7 @@
     gecmis: 'Son toplantılar',
     not: 'Canlı toplantılar yalnızca bu tarayıcıda durur, 7 gün sonra silinir.',
     sil: 'Sil',
+    gorus: 'Görüş yaz',
   } : {
     stream: ['Microsoft Teams / Stream', 'Works on SharePoint recording pages'],
     meet: 'Takes notes from the captions during a meeting',
@@ -21,6 +22,7 @@
     gecmis: 'Recent meetings',
     not: 'Live meetings are kept only in this browser and deleted after 7 days.',
     sil: 'Delete',
+    gorus: 'Send feedback',
   };
   const q = id => document.getElementById(id);
   const yap = (etiket, ozellik = {}, ...cocuk) => {
@@ -34,6 +36,8 @@
   q('ad').textContent = ad;
   q('gecmis-baslik').textContent = S.gecmis;
   q('gecmis-not').textContent = S.not;
+  q('gorus').textContent = S.gorus;
+  q('gorus').href = formlar.gorus;
   if (location.search === '?sekme') document.querySelector('main').classList.add('sekme');
 
   const satir = (baslik, aciklama, ...sag) =>

@@ -2,7 +2,7 @@
 // transkript, sayfa adresi ya da başlığı hiçbir zaman bu dosyaya ulaşmaz.
 importScripts('config.js', 'kaynaklar.js');
 
-const { ad, yerler: YERLER, deneme: DENEME, polar: POLAR, onizleme: ONIZLEME } = globalThis.TS_CONFIG;
+const { ad, yerler: YERLER, deneme: DENEME, polar: POLAR, onizleme: ONIZLEME, formlar } = globalThis.TS_CONFIG;
 const GUN = 24 * 60 * 60 * 1000;
 const KONTROL_ARALIGI = 7 * GUN;   // lisans bu kadar sürede bir yeniden doğrulanır
 const CEVRIMDISI_SURE = 30 * GUN;  // Polar'a ulaşılamazsa Pro bu kadar süre açık kalır
@@ -54,7 +54,7 @@ async function durum() {
 async function etkinlestir(anahtar) {
   const key = String(anahtar || '').trim();
   if (!key) return { hata: 'gecersiz' };
-  // Aynı Polar hesabında başka ürünlerin anahtarları da var; benefit_id onları dışarıda bırakır.
+  // benefit_id, aynı Polar hesabına ileride eklenecek başka ürünlerin anahtarlarını dışarıda bırakır.
   const v = await istek('validate', { key, benefit_id: POLAR.benefit });
   if (v.sonuc !== 'tamam') return { hata: v.sonuc };
   const a = await istek('activate', { key, label: `${ad} (${navigator.userAgent.includes('Edg/') ? 'Edge' : 'Chrome'})` });
@@ -129,6 +129,7 @@ chrome.permissions.onRemoved.addListener(esitle);
 chrome.runtime.onStartup.addListener(esitle);
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   esitle(); // güncelleme, kayıtlı content script'leri siler
+  chrome.runtime.setUninstallURL(formlar.kaldirma).catch(() => {});
   if (reason === 'install') chrome.tabs.create({ url: 'popup.html?sekme' });
 });
 eskileriSil().catch(() => {});

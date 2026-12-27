@@ -1,8 +1,8 @@
 {
   "extName": {
-    "message": "FoxeyGPT : assistant de réunion, transcriptions et notes Teams"
+    "message": "FoxeyGPT : assistant de réunion pour Teams, Google Meet et Zoom"
   },
   "extDescription": {
-    "message": "Ne manquez rien de ce qui a été dit. Enregistrez la transcription complète d'une réunion Teams ou Stream en TXT, Word ou SRT."
+    "message": "Ne manquez rien. Enregistrez les transcriptions Teams et les sous-titres Google Meet et Zoom en Word, TXT ou SRT."
   }
 }
