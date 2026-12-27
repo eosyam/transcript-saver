@@ -2,18 +2,7 @@
 (async () => {
   const { polar } = globalThis.TS_CONFIG;
   const { CANLI_ON, ARSIV, DUZ_ON, onekliOku, duzeltmeleriOku, duzeltici } = globalThis.TS_KAYNAK;
-  const S = globalThis.TS_TR ? {
-    baslik: 'Toplantıların',
-    acik: 'Toplantılar saklanıyor', kapali: 'Toplantılar saklanmıyor',
-    ac: 'Saklamayı aç', kapat: 'Saklamayı kapat',
-    acikNot: 'Canlı toplantılar ve transkriptini aldığın kayıtlar sen silene kadar burada kalır. Yalnızca bu tarayıcıda dururlar.',
-    kapaliNot: 'Canlı toplantılar 7 gün sonra silinir, kayıtların transkripti hiç saklanmaz. Açarsan hepsi yalnızca bu tarayıcıda, sen silene kadar kalır.',
-    kapandi: 'Yeni toplantılar artık saklanmayacak. Saklanmış olanlar sen silene kadar kalır.',
-    pro: 'Toplantıları saklamak Pro özelliği. Arama herkese açık.', al: 'Pro\'yu satın al', hata: 'Lisans kontrol edilemedi. Biraz sonra yeniden dene.',
-    ara: 'Bütün toplantılarda ara', bos: 'Henüz kayıtlı toplantı yok.', yok: 'Hiçbir toplantıda geçmiyor.',
-    adet: n => `${n} toplantı`, bulundu: (n, t) => `${t} toplantıda ${n} yerde geçiyor`, daha: n => `${n} yer daha`,
-    sil: 'Sil', hepsi: 'Hepsini sil', emin: 'Emin misin? Geri alınamaz',
-  } : {
+  const S = {
     baslik: 'Your meetings',
     acik: 'Meetings are being kept', kapali: 'Meetings are not being kept',
     ac: 'Keep my meetings', kapat: 'Stop keeping',
@@ -93,7 +82,7 @@
       onayla(sil, S.sil, () => chrome.storage.local.remove(t.id));
       satirlar.push(yap('li', {},
         yap('div', { className: 'ust' }, yap('a', { href: adres, target: '_blank', textContent: t.baslik }), sil),
-        yap('small', { textContent: `${new Date(t.bas).toLocaleDateString(navigator.language, { day: 'numeric', month: 'short', year: 'numeric' })} · ${t.kisiler.slice(0, 5).join(', ')}${t.kisiler.length > 5 ? ' +' + (t.kisiler.length - 5) : ''}` }),
+        yap('small', { textContent: `${new Date(t.bas).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })} · ${t.kisiler.slice(0, 5).join(', ')}${t.kisiler.length > 5 ? ' +' + (t.kisiler.length - 5) : ''}` }),
         ...bulgular.slice(0, 3).map(b => yap('a', { className: 'bulgu', href: `${adres}#s${b.i}`, target: '_blank' },
           yap('small', { textContent: `${zaman(b.s.sn)} ${b.s.kisi}: ` }), ...(b.son ? parca(b.s.metin, b.bas, b.son) : [b.s.metin.slice(0, 220)]))),
         ...(bulgular.length > 3 ? [yap('small', { textContent: S.daha(bulgular.length - 3) })] : [])));

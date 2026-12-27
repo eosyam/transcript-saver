@@ -7,123 +7,8 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ZAMAN_RE = /\b\d{1,2}:\d{2}(?::\d{2})?\b/g;
 
-  // ---------- Arayüz dili: tarayıcı Türkçeyse Türkçe, değilse İngilizce ----------
-  const TR = (typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('tr'));
-  const S = TR ? {
-    title: 'Transkript',
-    copy: 'Kopyala',
-    openPanel: 'Önce transkript panelini aç',
-    ac: {
-      meet: 'Altyazıyı aç, not almaya başlayayım (c tuşu)',
-      zoom: 'Altyazıyı aç, not almaya başlayayım (Diğer > Altyazılar)',
-      zoomKayit: 'Bu sayfada transkript bulunamadı. Kaydın transkript sekmesini aç',
-      kayit: 'Bu toplantı artık kayıtlı değil',
-    },
-    ham: 'Ad ve zaman okunamadı, düz metin olarak alındı',
-    eksik: 'Eksik olabilir, yeniden dene',
-    kisa: (son, sure) => `Transkript ${son} anında bitiyor, video ${sure}. Eksikse paneli sona kaydırıp yeniden dene`,
-    uyari: {
-      kapandi: n => `Altyazı artık görünmüyor. ${n} konuşma güvende. Toplantı sürüyorsa altyazıyı yeniden aç.`,
-      sessiz: n => `5 dakikadır yeni altyazı gelmedi. ${n} konuşma güvende. Konuşan varsa altyazıyı kapatıp aç.`,
-      okunmuyor: () => 'Altyazılar okunamıyor, şu an not alınmıyor. Toplantı sayfası değişmiş olabilir.',
-      depo: () => 'Notlar tarayıcıya kaydedilemiyor. Sekmeyi kapatmadan dosyanı indir.',
-      tamam: 'Tamam', bildir: 'Bize bildir',
-    },
-    canli: n => `Dinliyor: ${n} konuşma`,
-    durdu: n => `Altyazı kapalı: ${n} konuşma`,
-    adsiz: 'Adlar için Katılımcılar panelini aç',
-    kisi: n => `Konuşmacı ${n}`,
-    kucult: 'Küçült', buyut: 'Araç çubuğunu aç',
-    collecting: n => `Toplanıyor… ${n}`,
-    downloaded: (n, aralik) => `İndirildi: ${n} konuşma${aralik}`,
-    copied: (n, aralik) => `Kopyalandı: ${n} konuşma${aralik}`,
-    copyRetry: 'Hazır, tekrar Kopyala\'ya bas',
-    copyFailed: 'Kopyalanamadı',
-    noSrt: 'Bu transkriptte zaman bilgisi bulunamadı',
-    fileSuffix: 'transkript',
-    fallbackTitle: 'toplanti',
-    askRate: 'İşine yaradı mı?',
-    rate: 'Chrome Web Store\'da puan ver ★',
-    feedback: 'Görüş yaz',
-    later: 'Belki sonra',
-    pro: {
-      open: 'Pro',
-      close: 'Kapat',
-      speakers: 'Konuşmacılar',
-      shareHint: 'Yüzdeler, söylenen kelimelerin payıdır',
-      range: 'Zaman aralığı',
-      from: 'Başlangıç', to: 'Bitiş',
-      rangePh: ['0:00', 'son'],
-      badRange: 'Zamanı 12:30 ya da 1:05:00 gibi yaz',
-      empty: 'Bu seçimde konuşma yok',
-      noSpeakers: 'Bu transkriptte konuşmacı bilgisi bulunamadı',
-      save: 'Seçimi kaydet',
-      zamanli: 'Zamanları yaz (TXT, Word, Markdown, yapay zekâ)',
-      duz: {
-        baslik: 'Kelime ve ad düzelt',
-        not: 'Bütün toplantılarda, kaydettiğin ve kopyaladığın her metne uygulanır. Yalnızca bu tarayıcıda saklanır.',
-        yanlis: 'Yanlış yazılan', dogru: 'Doğrusu', ekle: 'Ekle',
-        eksik: 'İki alanı da doldur',
-        eklendi: n => (n ? `Eklendi. Bu transkriptte ${n} konuşma düzeltildi` : 'Eklendi. Bu transkriptte geçmiyor'),
-        numarali: 'Numaralı konuşmacı her toplantıda başka biri olabilir, bu yüzden kalıcı düzeltilemez',
-        sil: 'Düzeltmeyi sil',
-      },
-      ozet: {
-        baslik: 'Özet', yap: 'Bu bilgisayarda özetle', iptal: 'Durdur', kopyala: 'Özeti kopyala', kopyalandi: 'Özet kopyalandı',
-        not: 'Chrome\'un kendi yapay zekâsı bu bilgisayarda çalışır, metin dışarı gönderilmez. Özet hatalı olabilir, önemli yerleri kontrol et.',
-        indir: 'İlk kullanımda Chrome büyük bir model indirir. Sınırsız internet gerekir, uzun sürebilir.',
-        yok: 'Bu tarayıcı ya da bilgisayar kendi içinde özet çıkaramıyor. Aşağıdaki "Yapay zekâ için kopyala" seçeneğini kullan.',
-        ceviri: 'Chrome bu dilde doğrudan özet çıkaramadığı için metin yine bu bilgisayarda İngilizceye çevrilip özetlenir, özet geri çevrilir.',
-        iniyor: y => `Model indiriliyor: %${y}`, hazirlik: 'Hazırlanıyor…', parca: (i, n) => `Özetleniyor: ${i} / ${n}`,
-        hata: 'Özet çıkarılamadı. Yeniden dene ya da "Yapay zekâ için kopyala" seçeneğini kullan', durdu: 'Durduruldu',
-      },
-      ai: 'Yapay zekâ için kopyala',
-      aiCopy: 'Komutla kopyala',
-      aiDone: 'Kopyalandı. Yapay zekâ asistanına yapıştır',
-      left: n => `Lisanssız ${n} deneme hakkın kaldı`,
-      none: 'Deneme hakkın bitti',
-      active: 'Pro etkin',
-      preview: 'Önizleme sürümü',
-      buy: 'Pro\'yu satın al',
-      haveKey: 'Lisans anahtarı',
-      activate: 'Etkinleştir',
-      working: 'Kontrol ediliyor…',
-      findKey: 'Anahtarımı bul',
-      remove: 'Lisansı bu cihazdan kaldır',
-      needPro: 'Bunun için Pro gerekiyor',
-      revoked: 'Lisansın artık geçerli değil',
-      reload: 'Eklenti güncellendi, sayfayı yenile',
-      errors: {
-        gecersiz: 'Bu anahtar geçerli değil. Satın alma e-postandan yeniden kopyala',
-        limit: 'Bu anahtar en fazla sayıda cihazda etkin. Birinden kaldırıp yeniden dene',
-        baglanti: 'Lisans sunucusuna ulaşılamadı. Biraz sonra yeniden dene',
-      },
-      csv: ['Zaman', 'Konuşmacı', 'Metin'],
-      prompts: [
-        ['Toplantı tutanağı', 'Aşağıdaki toplantı transkriptinden bir toplantı tutanağı hazırla. Bölümler: katılımcılar, görüşülen konular, alınan kararlar, aksiyon maddeleri (sorumlu ve varsa tarih), açık kalan sorular.'],
-        ['Kararlar ve aksiyonlar', 'Aşağıdaki toplantı transkriptinden alınan kararları ve aksiyon maddelerini çıkar. Aksiyonları tablo yap: iş, sorumlu, tarih, transkriptteki zaman.'],
-        ['Kısa özet', 'Aşağıdaki toplantı transkriptini, toplantıya katılmamış biri için en fazla 10 maddede özetle.'],
-        ['Gereksinim listesi', 'Aşağıdaki toplantı transkriptinden gereksinimleri çıkar. Her biri için: gereksinim, isteyen kişi, gerekçe, transkriptteki zaman. Belirsiz ya da çelişen noktaları ayrıca listele.'],
-      ],
-      isler: {
-        ac: 'Takip',
-        ac2: n => `Takip, ${n} işin günü geldi ya da geçti`,
-        baslik: 'İş takibi',
-        is: 'Yapılacak iş', kim: 'Sorumlu', tarih: 'Son tarih', ekle: 'Ekle',
-        bul: 'Transkriptte iş ara',
-        bulundu: n => `${n} cümle iş gibi duruyor. Forma almak için birine bas`,
-        bulunamadi: 'İş gibi duran bir cümle bulunamadı. Kendin yazıp ekleyebilirsin',
-        bosIs: 'Önce yapılacak işi yaz',
-        eklendi: 'Eklendi',
-        bos: 'Henüz iş yok. Yazıp ekle ya da transkriptte ara.',
-        kopyala: 'Açık işleri kopyala', kopyalandi: 'Açık işler kopyalandı', acikYok: 'Açık iş yok',
-        sil: 'Sil', gecti: 'Gecikti', bugun: 'Bugün',
-        not: 'Liste yalnızca bu tarayıcıda saklanır.',
-        needPro: 'Yeni iş eklemek için Pro gerekiyor. Pro düğmesinden alabilirsin',
-      },
-      promptRule: 'Yalnızca transkriptte geçen bilgiyi kullan. Sorumlu ya da tarih söylenmemişse "belirtilmedi" yaz. Yanıtı transkriptin dilinde ver.',
-    },
-  } : {
+  // ---------- Metinler: ürün yalnızca İngilizce, transkript her dilde olabilir ----------
+  const S = {
     title: 'Transcript',
     copy: 'Copy',
     openPanel: 'Open the transcript panel first',
@@ -1125,7 +1010,7 @@
     isPanel.el.querySelector('#is-kopya').hidden = !l.length;
     isPanel.el.querySelector('#is-liste').innerHTML = l.length ? isSirala(l).map(i => {
       const gec = !i.bitti && i.tarih && i.tarih < bugun, bu = !i.bitti && i.tarih === bugun;
-      const tarih = i.tarih ? new Date(i.tarih + 'T00:00').toLocaleDateString(navigator.language, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      const tarih = i.tarih ? new Date(i.tarih + 'T00:00').toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
       return `<li class="${i.bitti ? 'bitti' : ''}"><label><input type="checkbox" data-bitti="${xe(i.id)}"${i.bitti ? ' checked' : ''}><span class="im">${xe(i.metin)}</span></label>
         <button class="sade" data-sil="${xe(i.id)}" aria-label="${T.sil}: ${xe(i.metin)}">✕</button>
         <small>${[i.kim && xe(i.kim), tarih && (gec ? `<b class="gec">${T.gecti}: ${tarih}</b>` : bu ? `<b>${T.bugun}</b>` : tarih), `<a href="${xe(i.adres)}" target="_blank" rel="noopener">${xe(i.toplanti)}</a>`].filter(Boolean).join(' · ')}</small></li>`;

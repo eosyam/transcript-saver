@@ -1,20 +1,7 @@
 (() => {
   const { ad, yerler, formlar } = globalThis.TS_CONFIG;
   const { CANLI_ON, ARSIV, onekliOku } = globalThis.TS_KAYNAK;
-  const S = globalThis.TS_TR ? {
-    stream: ['Microsoft Teams / Stream', 'SharePoint\'teki kayıt sayfasında çalışır'],
-    meet: 'Toplantı sırasında altyazıları not alır',
-    zoom: 'Tarayıcıdaki toplantıda ve bulut kayıtlarında çalışır',
-    ac: 'Aç', acik: 'Açık', kapat: 'Kapat',
-    actim: y => `${y} açıldı. Toplantı sayfasında araç çubuğu görünecek.`,
-    red: y => `İzin verilmedi, ${y} kapalı kaldı.`,
-    gecmis: 'Son toplantılar',
-    not: 'Canlı toplantılar yalnızca bu tarayıcıda durur, 7 gün sonra silinir.',
-    notArsiv: 'Toplantılar yalnızca bu tarayıcıda durur, sen silene kadar kalır.',
-    arsiv: 'Toplantılarda ara',
-    sil: 'Sil',
-    gorus: 'Görüş yaz',
-  } : {
+  const S = {
     stream: ['Microsoft Teams / Stream', 'Works on SharePoint recording pages'],
     meet: 'Takes notes from the captions during a meeting',
     zoom: 'Works in browser meetings and on cloud recordings',

@@ -2,7 +2,7 @@
 (async () => {
   const id = new URLSearchParams(location.search).get('id') || '';
   const t = (await chrome.storage.local.get(id))[id];
-  const baslik = t ? t.baslik : globalThis.TS_TR ? 'Bu toplantı artık kayıtlı değil' : 'This meeting is no longer saved';
+  const baslik = t ? t.baslik : 'This meeting is no longer saved';
   document.title = baslik;
   document.getElementById('baslik').textContent = baslik;
   if (!t) return;
