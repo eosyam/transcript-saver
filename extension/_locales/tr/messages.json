@@ -1,8 +1,8 @@
 {
   "extName": {
-    "message": "Transcript Saver: Teams Kayıt Transkriptlerini İndir (TXT, Word, SRT)"
+    "message": "Sivri: Teams Transkript İndir (TXT, Word, SRT)"
   },
   "extDescription": {
-    "message": "Microsoft Teams ve Stream kayıt transkriptlerini indir: tek tıkla TXT, Word veya SRT olarak kaydet. Her şey tarayıcında kalır."
+    "message": "Sadede gel. Teams ve Stream kayıtlarının tam transkriptini tek tıkla TXT, Word veya SRT olarak indir."
   }
 }
