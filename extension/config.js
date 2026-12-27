@@ -1,7 +1,7 @@
 // Marka, renk ve ödeme ayarları tek yerde. Hem content.js hem background.js okur.
 globalThis.TS_CONFIG = {
   ad: 'FoxeyGPT',
-  renk: { vurgu: '#FF4B1F', vurguKoyu: '#FF6A45', vurguYazi: '#1A0D08', zemin: '#1A0D08', yazi: '#ffffff' },
+  renk: { vurgu: '#5FE0D3', vurguKoyu: '#86EADF', vurguYazi: '#14182B', zemin: '#14182B', yazi: '#ffffff' },
   deneme: 3, // lisanssız Pro kullanım hakkı
   polar: {
     api: 'https://api.polar.sh',

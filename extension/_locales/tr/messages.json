@@ -1,8 +1,8 @@
 {
   "extName": {
-    "message": "FoxeyGPT: Teams Transkript İndir (TXT, Word, SRT)"
+    "message": "FoxeyGPT: Teams Toplantı Asistanı, Transkript ve Notlar"
   },
   "extDescription": {
-    "message": "Her kelimeyi kap. Teams ve Stream kayıtlarının tam transkriptini tek tıkla TXT, Word veya SRT olarak indir."
+    "message": "Söylenen hiçbir şeyi kaçırma. Teams ve Stream kayıtlarının tam transkriptini tek tıkla TXT, Word veya SRT olarak indir."
   }
 }

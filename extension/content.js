@@ -881,8 +881,8 @@
         button { border:0; border-radius:6px; padding:7px 10px; cursor:pointer; font:inherit; font-weight:600;
                  background:var(--v); color:var(--vy); }
         button:hover { background:var(--vk); }
-        #kopya { background:#3d2a23; color:var(--y); }
-        #kopya:hover { background:#523a31; }
+        #kopya { background:#262C49; color:var(--y); }
+        #kopya:hover { background:#343B60; }
         #durum { padding:0 4px; opacity:.85; max-width:220px; }
         #durum:empty { display:none; }
         .y { display:flex; align-items:center; gap:10px; justify-content:flex-end; margin-bottom:6px; padding:8px 12px;
@@ -892,7 +892,7 @@
         .y a { color:var(--vy); background:var(--v); border-radius:6px; padding:6px 10px; font-weight:600; text-decoration:none; }
         .y a:hover { background:var(--vk); }
         #sonra { background:transparent; color:#bbb; padding:6px 8px; font-weight:400; }
-        #sonra:hover { background:#3d2a23; }
+        #sonra:hover { background:#262C49; }
         .p { box-sizing:border-box; width:412px; max-width:calc(100vw - 40px); max-height:calc(100vh - 110px); overflow:auto;
              margin:0 0 6px auto; padding:14px; border-radius:10px; background:var(--z); color:var(--y);
              font:13px/1.4 "Segoe UI",system-ui,sans-serif; box-shadow:0 4px 16px rgba(0,0,0,.3); }
@@ -907,15 +907,15 @@
         .kl label { display:flex; align-items:center; gap:8px; padding:3px 0; cursor:pointer; }
         .kl input { accent-color:var(--v); margin:0; }
         .ad { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .cu { width:70px; height:6px; border-radius:3px; background:#3d2a23; overflow:hidden; }
+        .cu { width:70px; height:6px; border-radius:3px; background:#262C49; overflow:hidden; }
         .cu i { display:block; height:100%; background:var(--v); }
         .yz { width:34px; text-align:right; font-variant-numeric:tabular-nums; }
-        .p input:not([type=checkbox]), .p select { font:inherit; color:var(--y); background:#2a1812; border:1px solid #666; border-radius:6px; padding:6px 8px; }
+        .p input:not([type=checkbox]), .p select { font:inherit; color:var(--y); background:#1D2239; border:1px solid #666; border-radius:6px; padding:6px 8px; }
         #bas, #son { width:80px; }
         #komut, #anahtar { flex:1; min-width:0; }
         .sade { background:transparent; color:var(--y); font-weight:400; text-decoration:underline; padding:4px 6px; }
         #pro-kapat { text-decoration:none; }
-        .sade:hover { background:#3d2a23; }
+        .sade:hover { background:#262C49; }
         #pro-mesaj { margin:10px 0 0; font-weight:600; }
         #pro-mesaj:empty { display:none; }
         .ls { margin-top:12px; padding-top:10px; border-top:1px solid #444; }
@@ -923,9 +923,9 @@
         .ls a { color:var(--y); }
         .ls .al { background:var(--v); color:var(--vy); border-radius:6px; padding:7px 10px; font-weight:600; text-decoration:none; }
         #pro { background:transparent; color:var(--y); box-shadow:inset 0 0 0 1px #888; }
-        #pro:hover { background:#3d2a23; }
+        #pro:hover { background:#262C49; }
         #takip { background:transparent; color:var(--y); box-shadow:inset 0 0 0 1px #888; }
-        #takip:hover, #is-aday button:hover { background:#3d2a23; }
+        #takip:hover, #is-aday button:hover { background:#262C49; }
         .kapat { text-decoration:none; }
         #is-form { margin:10px 0 4px; }
         .p #is-metin { box-sizing:border-box; width:100%; margin-bottom:6px; }
@@ -935,7 +935,7 @@
         #is-mesaj { margin:6px 0; font-weight:600; }
         #is-mesaj:empty { display:none; }
         #is-aday { max-height:170px; overflow:auto; }
-        #is-aday button { display:block; width:100%; margin:0 0 4px; text-align:left; font-weight:400; background:#2a1812; color:var(--y); }
+        #is-aday button { display:block; width:100%; margin:0 0 4px; text-align:left; font-weight:400; background:#1D2239; color:var(--y); }
         #is-aday small { display:block; }
         #is-liste { list-style:none; margin:8px 0; padding:8px 0 0; border-top:1px solid #444; }
         #is-liste li { display:grid; grid-template-columns:1fr auto; align-items:start; padding:4px 0; }
@@ -946,7 +946,7 @@
         #is-liste [data-sil] { text-decoration:none; padding:0 6px; }
         .im { overflow-wrap:anywhere; }
         .bitti .im { text-decoration:line-through; opacity:.6; }
-        .gec { color:var(--vk); }
+        .gec { color:#FFB4A8; }
         button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--y); outline-offset:1px; }
       </style>
       <div class="y" id="yorum" hidden>
@@ -957,7 +957,7 @@
       <div class="p" id="pro-panel" role="dialog" aria-label="${xe(AYAR.ad)} Pro" hidden></div>
       <div class="p" id="is-panel" role="dialog" aria-label="${T.baslik}" hidden></div>
       <div class="k">
-        <span class="t" style="display:flex;align-items:center;gap:7px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="${AYAR.renk.vurgu}" d="M1.5 3H8V21H1.5ZM9.5 12L15.5 3H23L17 12L23 21H15.5ZM19 10.4H23V13.6H19Z"/></svg>${S.title}</span>
+        <span class="t" style="display:flex;align-items:center;gap:7px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="${AYAR.renk.yazi}" d="M3 2L9 7.2H15L21 2V12L16.6 16.4L12 11.8L7.4 16.4L3 12Z"/><path fill="${AYAR.renk.vurgu}" d="M12 14L15.4 17.4L12 22L8.6 17.4Z"/></svg>${S.title}</span>
         <button data-mod="txt">TXT</button>
         <button data-mod="docx">Word</button>
         <button data-mod="srt">SRT</button>

@@ -1,8 +1,8 @@
 {
   "extName": {
-    "message": "FoxeyGPT : exporter les transcriptions Teams (TXT, Word, SRT)"
+    "message": "FoxeyGPT : assistant de réunion, transcriptions et notes Teams"
   },
   "extDescription": {
-    "message": "Chaque mot, en un clic. Enregistrez la transcription complète d'un enregistrement Teams ou Stream en TXT, Word ou SRT."
+    "message": "Ne manquez rien de ce qui a été dit. Enregistrez la transcription complète d'une réunion Teams ou Stream en TXT, Word ou SRT."
   }
 }
