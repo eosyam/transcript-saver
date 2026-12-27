@@ -1,4 +1,5 @@
 (() => {
+  const AYAR = globalThis.TS_CONFIG;
   const KOK_ID = 'transcript-saver-root';
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ZAMAN_RE = /\b\d{1,2}:\d{2}(?::\d{2})?\b/g;
@@ -20,6 +21,48 @@
     askRate: 'İşine yaradı mı?',
     rate: 'Chrome Web Store\'da puan ver ★',
     later: 'Belki sonra',
+    pro: {
+      open: 'Pro',
+      close: 'Kapat',
+      speakers: 'Konuşmacılar',
+      shareHint: 'Yüzdeler, söylenen kelimelerin payıdır',
+      range: 'Zaman aralığı',
+      from: 'Başlangıç', to: 'Bitiş',
+      rangePh: ['0:00', 'son'],
+      badRange: 'Zamanı 12:30 ya da 1:05:00 gibi yaz',
+      empty: 'Bu seçimde konuşma yok',
+      noSpeakers: 'Bu transkriptte konuşmacı bilgisi bulunamadı',
+      save: 'Seçimi kaydet',
+      ai: 'Yapay zekâ için kopyala',
+      aiCopy: 'Komutla kopyala',
+      aiDone: 'Kopyalandı. Yapay zekâ asistanına yapıştır',
+      left: n => `Lisanssız ${n} deneme hakkın kaldı`,
+      none: 'Deneme hakkın bitti',
+      active: 'Pro etkin',
+      preview: 'Önizleme sürümü',
+      buy: 'Pro\'yu satın al',
+      haveKey: 'Lisans anahtarı',
+      activate: 'Etkinleştir',
+      working: 'Kontrol ediliyor…',
+      findKey: 'Anahtarımı bul',
+      remove: 'Lisansı bu cihazdan kaldır',
+      needPro: 'Bunun için Pro gerekiyor',
+      revoked: 'Lisansın artık geçerli değil',
+      reload: 'Eklenti güncellendi, sayfayı yenile',
+      errors: {
+        gecersiz: 'Bu anahtar geçerli değil. Satın alma e-postandan yeniden kopyala',
+        limit: 'Bu anahtar en fazla sayıda cihazda etkin. Birinden kaldırıp yeniden dene',
+        baglanti: 'Lisans sunucusuna ulaşılamadı. Biraz sonra yeniden dene',
+      },
+      csv: ['Zaman', 'Konuşmacı', 'Metin'],
+      prompts: [
+        ['Toplantı tutanağı', 'Aşağıdaki toplantı transkriptinden bir toplantı tutanağı hazırla. Bölümler: katılımcılar, görüşülen konular, alınan kararlar, aksiyon maddeleri (sorumlu ve varsa tarih), açık kalan sorular.'],
+        ['Kararlar ve aksiyonlar', 'Aşağıdaki toplantı transkriptinden alınan kararları ve aksiyon maddelerini çıkar. Aksiyonları tablo yap: iş, sorumlu, tarih, transkriptteki zaman.'],
+        ['Kısa özet', 'Aşağıdaki toplantı transkriptini, toplantıya katılmamış biri için en fazla 10 maddede özetle.'],
+        ['Gereksinim listesi', 'Aşağıdaki toplantı transkriptinden gereksinimleri çıkar. Her biri için: gereksinim, isteyen kişi, gerekçe, transkriptteki zaman. Belirsiz ya da çelişen noktaları ayrıca listele.'],
+      ],
+      promptRule: 'Yalnızca transkriptte geçen bilgiyi kullan. Sorumlu ya da tarih söylenmemişse "belirtilmedi" yaz. Yanıtı transkriptin dilinde ver.',
+    },
   } : {
     title: 'Transcript',
     copy: 'Copy',
@@ -35,6 +78,48 @@
     askRate: 'Did it save you time?',
     rate: 'Rate it on the Chrome Web Store ★',
     later: 'Maybe later',
+    pro: {
+      open: 'Pro',
+      close: 'Close',
+      speakers: 'Speakers',
+      shareHint: 'Percentages are the share of words spoken',
+      range: 'Time range',
+      from: 'From', to: 'To',
+      rangePh: ['0:00', 'end'],
+      badRange: 'Write times like 12:30 or 1:05:00',
+      empty: 'No speech in this selection',
+      noSpeakers: 'No speaker info found in this transcript',
+      save: 'Save selection',
+      ai: 'Copy for AI',
+      aiCopy: 'Copy with prompt',
+      aiDone: 'Copied. Paste it into your AI assistant',
+      left: n => `${n} free ${n === 1 ? 'try' : 'tries'} left`,
+      none: 'No free tries left',
+      active: 'Pro is active',
+      preview: 'Preview build',
+      buy: 'Get Pro',
+      haveKey: 'License key',
+      activate: 'Activate',
+      working: 'Checking…',
+      findKey: 'Find my key',
+      remove: 'Remove license from this device',
+      needPro: 'This needs Pro',
+      revoked: 'Your license is no longer valid',
+      reload: 'The extension was updated, reload the page',
+      errors: {
+        gecersiz: 'This key is not valid. Copy it again from your purchase email',
+        limit: 'This key is active on its maximum number of devices. Remove it from one and try again',
+        baglanti: 'Could not reach the license server. Try again in a moment',
+      },
+      csv: ['Time', 'Speaker', 'Text'],
+      prompts: [
+        ['Meeting minutes', 'Write meeting minutes from the transcript below. Sections: participants, topics discussed, decisions made, action items (owner and due date if stated), open questions.'],
+        ['Decisions and action items', 'Extract the decisions and action items from the meeting transcript below. Put the action items in a table: task, owner, due date, time in the transcript.'],
+        ['Short summary', 'Summarize the meeting transcript below in at most 10 bullet points for someone who was not there.'],
+        ['Requirements list', 'Extract the requirements from the meeting transcript below. For each: requirement, who asked for it, reason, time in the transcript. List unclear or conflicting points separately.'],
+      ],
+      promptRule: 'Use only what is said in the transcript. If an owner or date was not stated, write "not stated". Answer in the language of the transcript.',
+    },
   };
 
   // Yorum isteği: yalnızca ilk başarılı indirmeden sonra, bir kez (tek bayrak: chrome.storage.local)
@@ -188,16 +273,77 @@
     return { metin: `${baslik}\n\n${govde}\n`, adet: k.filter(x => x.tur === 'konusma').length };
   }
 
+  function bitisSn(k, i) {
+    const x = k[i], sonraki = k.slice(i + 1).find(y => y.sn > x.sn);
+    return Math.max(Math.min(sonraki ? sonraki.sn : x.sn + 5, x.sn + 15), x.sn + 1);
+  }
+
   function srtYap(d) {
     const k = siraliKayitlar(d).filter(x => x.tur === 'konusma');
     if (!k.length) return null;
     const bloklar = k.map((x, i) => {
-      const sonraki = k.slice(i + 1).find(y => y.sn > x.sn);
-      const bitis = Math.min(sonraki ? sonraki.sn : x.sn + 5, x.sn + 15);
-      return `${i + 1}\n${srtZaman(x.sn)} --> ${srtZaman(Math.max(bitis, x.sn + 1))}\n${x.konusmaci}: ${x.metin}`;
+      return `${i + 1}\n${srtZaman(x.sn)} --> ${srtZaman(bitisSn(k, i))}\n${x.konusmaci}: ${x.metin}`;
     });
     return { metin: bloklar.join('\n\n') + '\n', adet: k.length };
   }
+
+  // ---------- Pro: seçim ve ek çıktılar ----------
+  // "12:30", "1:05:00" ya da "12" (dakika) -> saniye; boş -> null; anlaşılmazsa NaN
+  function zamanOku(s) {
+    s = s.trim();
+    if (!s) return null;
+    if (!/^\d+(:\d{1,2}){0,2}$/.test(s)) return NaN;
+    const p = s.split(':').map(Number);
+    if (p.length === 1) return p[0] * 60;
+    if (p.slice(1).some(x => x > 59)) return NaN;
+    return p.reduce((t, x) => t * 60 + x, 0);
+  }
+
+  // Seçime uyan kayıtlarla aynı yapıda yeni bir durum döner; bütün çıktı fonksiyonları onunla da çalışır.
+  // Konuşmacı seçiliyse olay satırları ("kaydı başlattı") çıkarılır, çünkü seçilen kişiye ait değiller.
+  function suz(d, { kisiler = null, bas = null, son = null } = {}) {
+    const kayitlar = new Map([...d.kayitlar].filter(([, k]) =>
+      (bas === null || k.sn >= bas) && (son === null || k.sn <= son) &&
+      (!kisiler || (k.tur === 'konusma' && kisiler.has(k.konusmaci)))));
+    return { ...d, kayitlar, ham: [] };
+  }
+
+  // Konuşmacıların kelime payı (transkriptte konuşma bitişi olmadığı için süre değil)
+  function paylar(d) {
+    const say = new Map();
+    let toplam = 0;
+    for (const k of siraliKayitlar(d)) {
+      if (k.tur !== 'konusma') continue;
+      const n = k.metin.split(/\s+/).filter(Boolean).length;
+      say.set(k.konusmaci, (say.get(k.konusmaci) || 0) + n);
+      toplam += n;
+    }
+    return [...say].map(([ad, n]) => ({ ad, yuzde: toplam ? Math.round(n / toplam * 100) : 0, n })).sort((a, b) => b.n - a.n);
+  }
+
+  const mdKacis = s => s.replace(/[\\`*_[\]<>]/g, '\\$&').replace(/^(\s*)([#+-]|\d+(?=[.)]))/, (_, b, x) => /\d/.test(x) ? b + x + '\\' : b + '\\' + x);
+  function mdYap(d, baslik) {
+    return `# ${mdKacis(baslik)}\n\n` + gruplar(siraliKayitlar(d)).map(g => g.tur === 'olay'
+      ? `*${mdKacis(g.metin)}*`
+      : `**${mdKacis(g.konusmaci)}** (${zaman(g.sn)})\n\n${g.satirlar.map(mdKacis).join('  \n')}`).join('\n\n') + '\n';
+  }
+
+  function vttYap(d) {
+    const k = siraliKayitlar(d).filter(x => x.tur === 'konusma');
+    const e = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const t = sn => srtZaman(sn).replace(',', '.');
+    return 'WEBVTT\n\n' + k.map((x, i) => `${t(x.sn)} --> ${t(bitisSn(k, i))}\n<v ${e(x.konusmaci)}>${e(x.metin)}`).join('\n\n') + '\n';
+  }
+
+  // Excel, ondalık ayracı virgül olan dillerde sütun ayracı olarak noktalı virgül bekler
+  function csvYap(d, basliklar, ayrac = (1.1).toLocaleString().includes(',') ? ';' : ',') {
+    const h = s => `"${(/^[=+\-@\t]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`;
+    const satirlar = siraliKayitlar(d).filter(x => x.tur === 'konusma')
+      .map(x => [`${p2(Math.floor(x.sn / 3600))}:${p2(Math.floor(x.sn % 3600 / 60))}:${p2(x.sn % 60)}`, x.konusmaci, x.metin]);
+    return '\ufeff' + [basliklar, ...satirlar].map(r => r.map(h).join(ayrac)).join('\r\n') + '\r\n';
+  }
+
+  const aiYap = (d, baslik, komut, kural) => `${komut}\n${kural}\n\n--- ${baslik} ---\n\n${txtYap(d, baslik).metin}`;
 
   // --- Minimal .docx üretimi (kütüphanesiz, sıkıştırmasız zip) ---
   const CRC_TABLO = (() => {
@@ -279,7 +425,7 @@
 
   // Test kancası (sayfada etkisiz)
   if (typeof globalThis !== 'undefined' && globalThis.__TS_TEST__) {
-    Object.assign(globalThis.__TS_TEST__, { yeniDurum, ayristir, siraliKayitlar, txtYap, srtYap, docxYap });
+    Object.assign(globalThis.__TS_TEST__, { yeniDurum, ayristir, siraliKayitlar, txtYap, srtYap, docxYap, suz, paylar, zamanOku, mdYap, vttYap, csvYap, aiYap, S });
     return;
   }
 
@@ -400,6 +546,132 @@
     calisiyor = false;
   }
 
+  // ---------- Pro paneli ----------
+  // Pro, ödeme bilgileri config.js'e yazılana kadar kullanıcıya hiç görünmez
+  const proAcik = AYAR.onizleme || !!(AYAR.polar.benefit && AYAR.polar.satinAl);
+  const P = S.pro;
+  let pro = null; // { el, url, d }
+
+  async function sor(is, ek = {}) {
+    try { return (await chrome.runtime.sendMessage({ is, ...ek })) || { hata: 'baglanti' }; }
+    catch { return { hata: 'yenile' }; }
+  }
+  const hataMetni = h => (h === 'yenile' ? P.reload : P.errors[h] || P.errors.baglanti);
+
+  function lisansCiz(l) {
+    if (!pro) return;
+    const q = id => pro.el.querySelector('#' + id);
+    const acik = !!l.pro && !l.hata;
+    q('lisans-form').hidden = acik || l.lisansli;
+    q('kaldir').hidden = !l.lisansli;
+    q('lisans-durum').textContent = l.hata ? hataMetni(l.hata)
+      : l.dustu ? P.revoked
+      : AYAR.onizleme ? P.preview
+      : acik ? P.active
+      : l.lisansli ? P.errors.baglanti
+      : l.kalan ? P.left(l.kalan) : P.none;
+  }
+
+  function proKapat() {
+    if (!pro) return;
+    pro.el.hidden = true;
+    pro.el.replaceChildren();
+    pro = null;
+  }
+
+  async function proAc(el) {
+    if (pro) return proKapat();
+    if (calisiyor) return;
+    calisiyor = true;
+    let d;
+    try { d = await veriAl(); durum(''); }
+    catch (e) { durum(e.message); return; }
+    finally { calisiyor = false; }
+
+    const kisiler = paylar(d);
+    if (!kisiler.length) { durum(P.noSpeakers); return; }
+
+    el.innerHTML = `
+      <div class="pb"><b>${xe(AYAR.ad)} Pro</b><button class="sade" id="pro-kapat" aria-label="${P.close}">✕</button></div>
+      <fieldset><legend>${P.speakers}</legend>
+        <div class="kl">${kisiler.map((k, i) => `<label><input type="checkbox" data-kisi="${i}" checked><span class="ad">${xe(k.ad)}</span><span class="cu"><i style="width:${k.yuzde}%"></i></span><span class="yz">${k.yuzde}%</span></label>`).join('')}</div>
+        <small>${P.shareHint}</small>
+      </fieldset>
+      <fieldset><legend>${P.range}</legend>
+        <div class="sr"><input id="bas" aria-label="${P.from}" placeholder="${P.rangePh[0]}" inputmode="numeric"> – <input id="son" aria-label="${P.to}" placeholder="${P.rangePh[1]}" inputmode="numeric"></div>
+      </fieldset>
+      <fieldset><legend>${P.ai}</legend>
+        <div class="sr"><select id="komut" aria-label="${P.ai}">${P.prompts.map((k, i) => `<option value="${i}">${k[0]}</option>`).join('')}</select><button data-pro="ai">${P.aiCopy}</button></div>
+      </fieldset>
+      <fieldset><legend>${P.save}</legend>
+        <div class="sr">${[['txt', 'TXT'], ['docx', 'Word'], ['srt', 'SRT'], ['vtt', 'VTT'], ['md', 'Markdown'], ['csv', 'CSV']].map(([m, a]) => `<button data-pro="${m}">${a}</button>`).join('')}</div>
+      </fieldset>
+      <p id="pro-mesaj" role="status"></p>
+      <div class="ls">
+        <div class="sr"><span id="lisans-durum"></span><button class="sade" id="kaldir" hidden>${P.remove}</button></div>
+        <form id="lisans-form" hidden>
+          <div class="sr"><a class="al" href="${xe(AYAR.polar.satinAl)}" target="_blank" rel="noopener">${P.buy}</a><a href="${xe(AYAR.polar.portal)}" target="_blank" rel="noopener">${P.findKey}</a></div>
+          <div class="sr"><input id="anahtar" autocomplete="off" spellcheck="false" placeholder="${P.haveKey}" aria-label="${P.haveKey}"><button>${P.activate}</button></div>
+        </form>
+      </div>`;
+    el.hidden = false;
+    pro = { el, url: location.href, d, kisiler };
+
+    const q = id => el.querySelector('#' + id);
+    q('pro-kapat').addEventListener('click', proKapat);
+    el.querySelectorAll('[data-pro]').forEach(b => b.addEventListener('click', () => proCalistir(b.dataset.pro)));
+    q('lisans-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      q('lisans-durum').textContent = P.working;
+      lisansCiz(await sor('etkinlestir', { anahtar: q('anahtar').value }));
+    });
+    q('kaldir').addEventListener('click', async () => {
+      const l = await sor('kaldir');
+      if (l.hata) q('lisans-durum').textContent = hataMetni(l.hata);
+      else lisansCiz(l);
+    });
+    lisansCiz(await sor('durum'));
+  }
+
+  async function proCalistir(mod) {
+    if (!pro || pro.mesgul) return;
+    const p = pro, q = id => p.el.querySelector('#' + id);
+    const mesaj = t => { if (pro === p) q('pro-mesaj').textContent = t; };
+    p.mesgul = true;
+    try {
+      const bas = zamanOku(q('bas').value), son = zamanOku(q('son').value);
+      if (Number.isNaN(bas) || Number.isNaN(son)) return mesaj(P.badRange);
+      const secili = [...p.el.querySelectorAll('[data-kisi]')].filter(k => k.checked).map(k => p.kisiler[k.dataset.kisi].ad);
+      const d = suz(p.d, { bas, son, kisiler: secili.length === p.kisiler.length ? null : new Set(secili) });
+      const adet = [...siraliKayitlar(d)].filter(k => k.tur === 'konusma').length;
+      if (!adet) return mesaj(P.empty);
+
+      const l = await sor('durum');
+      if (l.hata) return mesaj(hataMetni(l.hata));
+      if (!l.pro && (l.lisansli || !l.kalan)) { lisansCiz(l); return mesaj(P.needPro); }
+
+      const baslik = baslikAl();
+      if (mod === 'ai') {
+        try { await navigator.clipboard.writeText(aiYap(d, baslik, P.prompts[q('komut').value][1], P.promptRule)); }
+        catch { return mesaj(S.copyFailed); }
+        mesaj(P.aiDone);
+      } else {
+        const [veri, tip] = {
+          txt: () => [[txtYap(d, baslik).metin], 'text/plain;charset=utf-8'],
+          docx: () => [docxYap(d, baslik).parcalar, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+          srt: () => [[srtYap(d).metin], 'application/x-subrip;charset=utf-8'],
+          vtt: () => [[vttYap(d)], 'text/vtt;charset=utf-8'],
+          md: () => [[mdYap(d, baslik)], 'text/markdown;charset=utf-8'],
+          csv: () => [[csvYap(d, P.csv)], 'text/csv;charset=utf-8'],
+        }[mod]();
+        indir(veri, tip, dosyaAdi(mod));
+        mesaj(S.downloaded(adet));
+      }
+      // Deneme hakkı ancak çıktı gerçekten verildikten sonra düşer
+      if (!l.pro) lisansCiz(await sor('denemeKullan'));
+    } finally { p.mesgul = false; }
+  }
+
   // ---------- Arayüz ----------
   function arayuzEkle() {
     if (document.getElementById(KOK_ID)) return;
@@ -409,37 +681,72 @@
     const kok = host.attachShadow({ mode: 'open' });
     kok.innerHTML = `
       <style>
+        :host { --v:${AYAR.renk.vurgu}; --vk:${AYAR.renk.vurguKoyu}; --z:${AYAR.renk.zemin}; --y:${AYAR.renk.yazi}; }
         .k { display:flex; align-items:center; gap:6px; padding:8px 8px 8px 12px; border-radius:10px;
-             background:#1f1f1f; color:#fff; font:13px/1.3 "Segoe UI",system-ui,sans-serif;
+             background:var(--z); color:var(--y); font:13px/1.3 "Segoe UI",system-ui,sans-serif;
              box-shadow:0 4px 16px rgba(0,0,0,.3); }
         .t { font-weight:600; margin-right:4px; opacity:.9; }
         button { border:0; border-radius:6px; padding:7px 10px; cursor:pointer; font:inherit; font-weight:600;
-                 background:#5b5fc7; color:#fff; }
-        button:hover { background:#4f52b2; }
+                 background:var(--v); color:#fff; }
+        button:hover { background:var(--vk); }
         #kopya { background:#3a3a3a; }
         #kopya:hover { background:#4a4a4a; }
         #durum { padding:0 4px; opacity:.85; max-width:220px; }
         #durum:empty { display:none; }
         .y { display:flex; align-items:center; gap:10px; justify-content:flex-end; margin-bottom:6px; padding:8px 12px;
-             border-radius:10px; background:#1f1f1f; color:#fff; font:13px/1.3 "Segoe UI",system-ui,sans-serif;
+             border-radius:10px; background:var(--z); color:var(--y); font:13px/1.3 "Segoe UI",system-ui,sans-serif;
              box-shadow:0 4px 16px rgba(0,0,0,.3); }
         .y[hidden] { display:none; }
-        .y a { color:#fff; background:#5b5fc7; border-radius:6px; padding:6px 10px; font-weight:600; text-decoration:none; }
-        .y a:hover { background:#4f52b2; }
+        .y a { color:#fff; background:var(--v); border-radius:6px; padding:6px 10px; font-weight:600; text-decoration:none; }
+        .y a:hover { background:var(--vk); }
         #sonra { background:transparent; color:#bbb; padding:6px 8px; font-weight:400; }
         #sonra:hover { background:#3a3a3a; }
+        .p { box-sizing:border-box; width:412px; max-width:calc(100vw - 40px); max-height:calc(100vh - 110px); overflow:auto;
+             margin:0 0 6px auto; padding:14px; border-radius:10px; background:var(--z); color:var(--y);
+             font:13px/1.4 "Segoe UI",system-ui,sans-serif; box-shadow:0 4px 16px rgba(0,0,0,.3); }
+        .p [hidden], .p[hidden] { display:none; }
+        .pb, .sr { display:flex; align-items:center; gap:6px; }
+        .sr { flex-wrap:wrap; }
+        .pb { justify-content:space-between; font-size:14px; }
+        .p fieldset { border:0; margin:12px 0 0; padding:0; min-width:0; }
+        .p legend { padding:0 0 5px; font-weight:600; }
+        .p small { opacity:.7; }
+        .kl { max-height:150px; overflow:auto; }
+        .kl label { display:flex; align-items:center; gap:8px; padding:3px 0; cursor:pointer; }
+        .kl input { accent-color:var(--v); margin:0; }
+        .ad { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .cu { width:70px; height:6px; border-radius:3px; background:#3a3a3a; overflow:hidden; }
+        .cu i { display:block; height:100%; background:var(--v); }
+        .yz { width:34px; text-align:right; font-variant-numeric:tabular-nums; }
+        .p input:not([type=checkbox]), .p select { font:inherit; color:var(--y); background:#2d2d2d; border:1px solid #666; border-radius:6px; padding:6px 8px; }
+        #bas, #son { width:80px; }
+        #komut, #anahtar { flex:1; min-width:0; }
+        .sade { background:transparent; font-weight:400; text-decoration:underline; padding:4px 6px; }
+        #pro-kapat { text-decoration:none; }
+        .sade:hover { background:#3a3a3a; }
+        #pro-mesaj { margin:10px 0 0; font-weight:600; }
+        #pro-mesaj:empty { display:none; }
+        .ls { margin-top:12px; padding-top:10px; border-top:1px solid #444; }
+        .ls form .sr { margin-top:8px; }
+        .ls a { color:var(--y); }
+        .ls .al { background:var(--v); border-radius:6px; padding:7px 10px; font-weight:600; text-decoration:none; }
+        #pro { background:transparent; box-shadow:inset 0 0 0 1px #888; }
+        #pro:hover { background:#3a3a3a; }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--y); outline-offset:1px; }
       </style>
       <div class="y" id="yorum" hidden>
         <span>${S.askRate}</span>
         <a href="${YORUM_URL}" target="_blank" rel="noopener" id="puan">${S.rate}</a>
         <button id="sonra">${S.later}</button>
       </div>
+      <div class="p" id="pro-panel" role="dialog" aria-label="${xe(AYAR.ad)} Pro" hidden></div>
       <div class="k">
         <span class="t">⬇ ${S.title}</span>
         <button data-mod="txt">TXT</button>
         <button data-mod="docx">Word</button>
         <button data-mod="srt">SRT</button>
         <button data-mod="kopya" id="kopya">${S.copy}</button>
+        ${proAcik ? `<button id="pro">${P.open}</button>` : ''}
         <span id="durum"></span>
       </div>`;
     document.body.appendChild(host);
@@ -448,17 +755,24 @@
     const yorumKapat = () => { yorumEl.hidden = true; };
     kok.getElementById('sonra').addEventListener('click', yorumKapat);
     kok.getElementById('puan').addEventListener('click', yorumKapat);
+    kok.getElementById('pro')?.addEventListener('click', () => proAc(kok.getElementById('pro-panel')));
+    // Alanlara yazarken oynatıcının klavye kısayolları (boşluk, m, k) çalışmasın
+    for (const t of ['keydown', 'keyup', 'keypress']) kok.addEventListener(t, e => e.stopPropagation());
     kok.querySelectorAll('button[data-mod]').forEach(b => b.addEventListener('click', () => calistir(b.dataset.mod)));
   }
 
   function arayuzKaldir() {
     document.getElementById(KOK_ID)?.remove();
+    pro = null;
     durumEl = null;
     yorumEl = null;
   }
 
   // SharePoint sayfa içi gezinmelerinde butonları göster/gizle
-  const kontrol = () => (oynaticiSayfasiMi() ? arayuzEkle() : arayuzKaldir());
+  const kontrol = () => {
+    if (pro && pro.url !== location.href) proKapat(); // başka kayda geçildi, panel eski transkripti gösteriyor
+    if (oynaticiSayfasiMi()) arayuzEkle(); else arayuzKaldir();
+  };
   kontrol();
   setInterval(kontrol, 1500);
 })();

@@ -1,0 +1,87 @@
+// Lisans işlemleri. Polar'a yalnızca lisans anahtarı ve genel bir cihaz etiketi gider;
+// transkript, sayfa adresi ya da başlığı hiçbir zaman bu dosyaya ulaşmaz.
+importScripts('config.js');
+
+const { ad, deneme: DENEME, polar: POLAR, onizleme: ONIZLEME } = globalThis.TS_CONFIG;
+const GUN = 24 * 60 * 60 * 1000;
+const KONTROL_ARALIGI = 7 * GUN;   // lisans bu kadar sürede bir yeniden doğrulanır
+const CEVRIMDISI_SURE = 30 * GUN;  // Polar'a ulaşılamazsa Pro bu kadar süre açık kalır
+
+const oku = async () => ({ lisans: null, deneme: 0, ...await chrome.storage.local.get(['lisans', 'deneme']) });
+
+// Yanıt gerçekten Polar'dan mı geldi? Şirket proxy'leri de 403/404 dönebilir;
+// ödeme yapmış kullanıcının lisansı böyle bir yanıtla düşmemeli.
+async function istek(yol, govde) {
+  let r;
+  try {
+    r = await fetch(`${POLAR.api}/v1/customer-portal/license-keys/${yol}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ organization_id: POLAR.org, ...govde }),
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch { return { sonuc: 'baglanti' }; }
+  if (r.status === 204) return { sonuc: 'tamam' };
+  const veri = await r.json().catch(() => null);
+  if (r.ok && veri) return { sonuc: 'tamam', veri };
+  if (r.status === 404 && veri?.error === 'ResourceNotFound') return { sonuc: 'gecersiz' };
+  if (r.status === 403 && veri?.error === 'NotPermitted') return { sonuc: 'limit' };
+  if (r.status === 422) return { sonuc: 'gecersiz' };
+  return { sonuc: 'baglanti' };
+}
+
+async function durum() {
+  const k = await oku();
+  const kalan = Math.max(0, DENEME - k.deneme);
+  if (ONIZLEME) return { pro: true, kalan, lisansli: false };
+  if (!k.lisans) return { pro: false, kalan, lisansli: false };
+
+  let { lisans } = k;
+  if (Date.now() - lisans.sonKontrol > KONTROL_ARALIGI) {
+    const r = await istek('validate', { key: lisans.anahtar, activation_id: lisans.aktivasyon, benefit_id: POLAR.benefit });
+    if (r.sonuc === 'gecersiz') {
+      await chrome.storage.local.remove('lisans');
+      return { pro: false, kalan, lisansli: false, dustu: true };
+    }
+    if (r.sonuc === 'tamam') {
+      lisans = { ...lisans, sonKontrol: Date.now() };
+      await chrome.storage.local.set({ lisans });
+    }
+  }
+  return { pro: Date.now() - lisans.sonKontrol < CEVRIMDISI_SURE, kalan, lisansli: true };
+}
+
+async function etkinlestir(anahtar) {
+  const key = String(anahtar || '').trim();
+  if (!key) return { hata: 'gecersiz' };
+  // Aynı Polar hesabında başka ürünlerin anahtarları da var; benefit_id onları dışarıda bırakır.
+  const v = await istek('validate', { key, benefit_id: POLAR.benefit });
+  if (v.sonuc !== 'tamam') return { hata: v.sonuc };
+  const a = await istek('activate', { key, label: `${ad} (${navigator.userAgent.includes('Edg/') ? 'Edge' : 'Chrome'})` });
+  if (a.sonuc !== 'tamam' || !a.veri?.id) return { hata: a.sonuc === 'tamam' ? 'baglanti' : a.sonuc };
+  await chrome.storage.local.set({ lisans: { anahtar: key, aktivasyon: a.veri.id, sonKontrol: Date.now() } });
+  return durum();
+}
+
+async function kaldir() {
+  const { lisans } = await oku();
+  if (lisans) {
+    const r = await istek('deactivate', { key: lisans.anahtar, activation_id: lisans.aktivasyon });
+    if (r.sonuc === 'baglanti') return { hata: 'baglanti' };
+    await chrome.storage.local.remove('lisans');
+  }
+  return durum();
+}
+
+async function denemeKullan() {
+  const { deneme } = await oku();
+  await chrome.storage.local.set({ deneme: deneme + 1 });
+  return durum();
+}
+
+const ISLER = { durum, etkinlestir: m => etkinlestir(m.anahtar), kaldir, denemeKullan };
+chrome.runtime.onMessage.addListener((m, _gonderen, yanitla) => {
+  if (!Object.hasOwn(ISLER, m?.is)) return false;
+  ISLER[m.is](m).then(yanitla, () => yanitla({ hata: 'baglanti' }));
+  return true;
+});

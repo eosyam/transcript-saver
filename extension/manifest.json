@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "short_name": "Transcript Saver",
-  "version": "0.3.4",
+  "version": "0.4.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "icons": {
@@ -14,12 +14,16 @@
   "permissions": [
     "storage"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": [
         "https://*.sharepoint.com/*"
       ],
       "js": [
+        "config.js",
         "content.js"
       ],
       "run_at": "document_idle"
