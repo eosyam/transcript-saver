@@ -9,19 +9,28 @@
   const p2 = n => String(n).padStart(2, '0');
   const zaman = s => (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + p2(Math.floor(s % 3600 / 60)) + ':' + p2(s % 60);
   const kap = document.getElementById('metin');
-  let onceki = null, bolum = null;
-  for (const [kisi, sn, metin] of t.kayitlar) {
-    if (kisi !== onceki) {
-      bolum = document.createElement('section');
-      const b = document.createElement('b'), z = document.createElement('small');
-      b.textContent = kisi + ' ';
-      z.textContent = zaman(sn);
-      bolum.append(b, z);
-      kap.append(bolum);
-      onceki = kisi;
+  const { DUZ_ON, duzeltmeleriOku, duzeltici } = globalThis.TS_KAYNAK;
+  async function ciz() {
+    const duzelt = duzeltici(await duzeltmeleriOku());
+    const bolumler = [];
+    let onceki = null, bolum = null;
+    for (const [ham, sn, metin] of t.kayitlar) {
+      const kisi = duzelt.ad(ham);
+      if (kisi !== onceki) {
+        bolum = document.createElement('section');
+        const b = document.createElement('b'), z = document.createElement('small');
+        b.textContent = kisi + ' ';
+        z.textContent = zaman(sn);
+        bolum.append(b, z);
+        bolumler.push(bolum);
+        onceki = kisi;
+      }
+      const p = document.createElement('p');
+      p.textContent = duzelt.metin(metin);
+      bolum.append(p);
     }
-    const p = document.createElement('p');
-    p.textContent = metin;
-    bolum.append(p);
+    kap.replaceChildren(...bolumler);
   }
+  chrome.storage.onChanged.addListener(d => { if (Object.keys(d).some(k => k.startsWith(DUZ_ON))) ciz(); });
+  await ciz();
 })();

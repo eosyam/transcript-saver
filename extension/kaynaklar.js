@@ -146,6 +146,29 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
     return d;
   }
 
+  // ---------- Kelime ve ad düzeltmeleri ----------
+  // Her düzeltme ayrı bir depo kaydıdır (duz:<uuid> = { yanlis, dogru, eklendi }) ve bütün toplantılara uygulanır.
+  const DUZ_ON = 'duz:';
+  const duzeltmeleriOku = async () => Object.entries(await depo().get(null))
+    .filter(([k]) => k.startsWith(DUZ_ON)).map(([id, x]) => ({ ...x, id })).sort((a, b) => a.eklendi - b.eklendi);
+
+  // Meet, kullanıcının kendisini "You" diye yazar. Bu sözcükler konuşmada da geçtiği için yalnızca konuşmacı adında değişir.
+  const KENDI_RE = /^(you|sen|siz|vous|tú|usted|du|sie|você|voi|tu|jij|u|あなた)$/i;
+
+  // { ad, metin }: konuşmacı adını ve konuşma metnini düzelten iki fonksiyon
+  const duzeltici = liste => ({ ad: degistirici(liste), metin: degistirici(liste.filter(x => !KENDI_RE.test(duz(x.yanlis)))) });
+
+  // Yalnızca tam kelimeler değişir; tek geçiş olduğu için düzeltmeler zincirlenmez.
+  function degistirici(liste) {
+    const anahtar = s => duz(s).toLowerCase();
+    const harita = new Map(liste.map(x => [anahtar(x.yanlis), x.dogru])); // aynı kelime iki kez eklendiyse sonuncusu geçerli
+    if (!harita.size) return s => s;
+    const kalip = [...harita.keys()].sort((a, b) => b.length - a.length)
+      .map(k => k.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&').replace(/ /g, '\\s+')).join('|');
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${kalip})(?![\\p{L}\\p{N}])`, 'giu');
+    return s => s.replace(re, m => harita.get(anahtar(m)) ?? m);
+  }
+
   // ---------- Google Meet ----------
   const ALTYAZI_RE = /caption|subtitle|altyaz|subt[ií]t|sous-titre|untertitel|sottotitol|legenda|ondertitel|napisy|субтитр|字幕|자막/i;
 
@@ -376,7 +399,7 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
   }
 
   return {
-    CANLI_ON, SAKLAMA, bul, birlestir, yeniOturum, durumYap, toplantiAdi, dinle,
+    CANLI_ON, SAKLAMA, DUZ_ON, duzeltmeleriOku, duzeltici, bul, birlestir, yeniOturum, durumYap, toplantiAdi, dinle,
     meetBolge, meetSatirlar, zoomBolge, zoomSatirlar, zoomAdlar, zoomKayitSatiri, zoomKayitTopla, sureOku,
   };
 })();

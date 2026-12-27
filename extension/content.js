@@ -25,8 +25,8 @@
     kisi: n => `Konuşmacı ${n}`,
     kucult: 'Küçült', buyut: 'Araç çubuğunu aç',
     collecting: n => `Toplanıyor… ${n}`,
-    downloaded: n => `İndirildi: ${n} konuşma`,
-    copied: n => `Kopyalandı: ${n} konuşma`,
+    downloaded: (n, aralik) => `İndirildi: ${n} konuşma${aralik}`,
+    copied: (n, aralik) => `Kopyalandı: ${n} konuşma${aralik}`,
     copyRetry: 'Hazır, tekrar Kopyala\'ya bas',
     copyFailed: 'Kopyalanamadı',
     noSrt: 'Bu transkriptte zaman bilgisi bulunamadı',
@@ -48,6 +48,16 @@
       empty: 'Bu seçimde konuşma yok',
       noSpeakers: 'Bu transkriptte konuşmacı bilgisi bulunamadı',
       save: 'Seçimi kaydet',
+      zamanli: 'Zamanları yaz (TXT, Word, Markdown, yapay zekâ)',
+      duz: {
+        baslik: 'Kelime ve ad düzelt',
+        not: 'Bütün toplantılarda, kaydettiğin ve kopyaladığın her metne uygulanır. Yalnızca bu tarayıcıda saklanır.',
+        yanlis: 'Yanlış yazılan', dogru: 'Doğrusu', ekle: 'Ekle',
+        eksik: 'İki alanı da doldur',
+        eklendi: n => (n ? `Eklendi. Bu transkriptte ${n} konuşma düzeltildi` : 'Eklendi. Bu transkriptte geçmiyor'),
+        numarali: 'Numaralı konuşmacı her toplantıda başka biri olabilir, bu yüzden kalıcı düzeltilemez',
+        sil: 'Düzeltmeyi sil',
+      },
       ai: 'Yapay zekâ için kopyala',
       aiCopy: 'Komutla kopyala',
       aiDone: 'Kopyalandı. Yapay zekâ asistanına yapıştır',
@@ -110,8 +120,8 @@
     kisi: n => `Speaker ${n}`,
     kucult: 'Minimize', buyut: 'Open the toolbar',
     collecting: n => `Collecting… ${n}`,
-    downloaded: n => `Downloaded: ${n} entries`,
-    copied: n => `Copied: ${n} entries`,
+    downloaded: (n, aralik) => `Downloaded: ${n} entries${aralik}`,
+    copied: (n, aralik) => `Copied: ${n} entries${aralik}`,
     copyRetry: 'Ready, click Copy again',
     copyFailed: 'Could not copy',
     noSrt: 'No timing info found in this transcript',
@@ -133,6 +143,16 @@
       empty: 'No speech in this selection',
       noSpeakers: 'No speaker info found in this transcript',
       save: 'Save selection',
+      zamanli: 'Include times (TXT, Word, Markdown, AI)',
+      duz: {
+        baslik: 'Fix words and names',
+        not: 'Applies to everything you save or copy, in every meeting. Stored only in this browser.',
+        yanlis: 'Written wrong', dogru: 'Correct', ekle: 'Add',
+        eksik: 'Fill in both fields',
+        eklendi: n => (n ? `Added. Fixed in ${n} ${n === 1 ? 'entry' : 'entries'} of this transcript` : 'Added. It does not appear in this transcript'),
+        numarali: 'A numbered speaker can be a different person in each meeting, so it cannot be fixed for all of them',
+        sil: 'Delete correction',
+      },
       ai: 'Copy for AI',
       aiCopy: 'Copy with prompt',
       aiDone: 'Copied. Paste it into your AI assistant',
@@ -298,9 +318,13 @@
     return p.join(' ');
   }
 
+  // Kullanıcının kelime ve ad düzeltmeleri; ham kayıtlar değişmez, yalnızca çıktılar düzeltilir
+  let duzelt = K.duzeltici([]);
+  const duzeltmeleriAyarla = l => { duzelt = K.duzeltici(l); };
+
   function siraliKayitlar(d) {
     return [...d.kayitlar.values()]
-      .map(k => (k.tur === 'olay' ? k : { ...k, metin: metinAl(k, d) }))
+      .map(k => (k.tur === 'olay' ? { ...k, metin: duzelt.metin(k.metin) } : { ...k, konusmaci: duzelt.ad(k.konusmaci), metin: duzelt.metin(metinAl(k, d)) }))
       .filter(k => k.tur === 'olay' || k.metin)
       .sort((a, b) => a.sn - b.sn || a.sira - b.sira);
   }
@@ -325,12 +349,18 @@
   };
   const srtZaman = sn => `${p2(Math.floor(sn / 3600))}:${p2(Math.floor(sn % 3600 / 60))}:${p2(sn % 60)},000`;
 
-  function txtYap(d, baslik) {
+  // Kaydedilen bölüm, " (00:19 - 58:40)" gibi; kullanıcı eksik bir transkripti hemen fark etsin
+  function aralik(d) {
+    const k = siraliKayitlar(d).filter(x => x.tur === 'konusma');
+    return k.length > 1 ? ` (${zaman(k[0].sn)} - ${zaman(k[k.length - 1].sn)})` : '';
+  }
+
+  function txtYap(d, baslik, zamanli = true) {
     const k = siraliKayitlar(d);
-    if (!k.some(x => x.tur === 'konusma')) return { metin: d.ham.join('\n'), adet: d.ham.length };
+    if (!k.some(x => x.tur === 'konusma')) return { metin: d.ham.map(duzelt.metin).join('\n'), adet: d.ham.length };
     const govde = gruplar(k).map(g => g.tur === 'olay'
       ? `— ${g.metin} —`
-      : `${g.konusmaci}  [${zaman(g.sn)}]\n${g.satirlar.join('\n')}`).join('\n\n');
+      : `${g.konusmaci}${zamanli ? `  [${zaman(g.sn)}]` : ''}\n${g.satirlar.join('\n')}`).join('\n\n');
     return { metin: `${baslik}\n\n${govde}\n`, adet: k.filter(x => x.tur === 'konusma').length };
   }
 
@@ -365,7 +395,7 @@
   function suz(d, { kisiler = null, bas = null, son = null } = {}) {
     const kayitlar = new Map([...d.kayitlar].filter(([, k]) =>
       (bas === null || k.sn >= bas) && (son === null || k.sn <= son) &&
-      (!kisiler || (k.tur === 'konusma' && kisiler.has(k.konusmaci)))));
+      (!kisiler || (k.tur === 'konusma' && kisiler.has(duzelt.ad(k.konusmaci))))));
     return { ...d, kayitlar, ham: [] };
   }
 
@@ -383,10 +413,10 @@
   }
 
   const mdKacis = s => s.replace(/[\\`*_[\]<>]/g, '\\$&').replace(/^(\s*)([#+-]|\d+(?=[.)]))/, (_, b, x) => /\d/.test(x) ? b + x + '\\' : b + '\\' + x);
-  function mdYap(d, baslik) {
+  function mdYap(d, baslik, zamanli = true) {
     return `# ${mdKacis(baslik)}\n\n` + gruplar(siraliKayitlar(d)).map(g => g.tur === 'olay'
       ? `*${mdKacis(g.metin)}*`
-      : `**${mdKacis(g.konusmaci)}** (${zaman(g.sn)})\n\n${g.satirlar.map(mdKacis).join('  \n')}`).join('\n\n') + '\n';
+      : `**${mdKacis(g.konusmaci)}**${zamanli ? ` (${zaman(g.sn)})` : ''}\n\n${g.satirlar.map(mdKacis).join('  \n')}`).join('\n\n') + '\n';
   }
 
   function vttYap(d) {
@@ -404,7 +434,7 @@
     return '\ufeff' + [basliklar, ...satirlar].map(r => r.map(h).join(ayrac)).join('\r\n') + '\r\n';
   }
 
-  const aiYap = (d, baslik, komut, kural) => `${komut}\n${kural}\n\n--- ${baslik} ---\n\n${txtYap(d, baslik).metin}`;
+  const aiYap = (d, baslik, komut, kural, zamanli) => `${komut}\n${kural}\n\n--- ${baslik} ---\n\n${txtYap(d, baslik, zamanli).metin}`;
 
   // ---------- İş takibi: saf işlevler ----------
   // Model yok: yalnızca iş gibi duran cümle kalıpları aranır, kararı kullanıcı verir.
@@ -486,17 +516,17 @@
   const par = (icerik, once = 0, sonra = 60) =>
     `<w:p><w:pPr><w:spacing w:before="${once}" w:after="${sonra}"/></w:pPr>${icerik}</w:p>`;
 
-  function docxYap(d, baslik) {
+  function docxYap(d, baslik, zamanli = true) {
     const k = siraliKayitlar(d);
     let govde = par(run(baslik, { b: true, boyut: 32 }), 0, 240);
     let adet;
     if (!k.some(x => x.tur === 'konusma')) {
-      govde += d.ham.map(s => par(run(s))).join('');
+      govde += d.ham.map(s => par(run(duzelt.metin(s)))).join('');
       adet = d.ham.length;
     } else {
       for (const g of gruplar(k)) {
         if (g.tur === 'olay') { govde += par(run(g.metin, { i: true, renk: '808080' }), 160); continue; }
-        govde += par(run(g.konusmaci, { b: true }) + run('   ' + zaman(g.sn), { renk: '808080', boyut: 18 }), 200, 40);
+        govde += par(run(g.konusmaci, { b: true }) + (zamanli ? run('   ' + zaman(g.sn), { renk: '808080', boyut: 18 }) : ''), 200, 40);
         govde += g.satirlar.map(s => par(run(s))).join('');
       }
       adet = k.filter(x => x.tur === 'konusma').length;
@@ -512,7 +542,7 @@
 
   // Test kancası (sayfada etkisiz)
   if (typeof globalThis !== 'undefined' && globalThis.__TS_TEST__) {
-    Object.assign(globalThis.__TS_TEST__, { yeniDurum, ayristir, siraliKayitlar, txtYap, srtYap, docxYap, suz, paylar, zamanOku, mdYap, vttYap, csvYap, aiYap, isAdaylari, isSirala, isMetni, gunYaz, S });
+    Object.assign(globalThis.__TS_TEST__, { yeniDurum, ayristir, siraliKayitlar, txtYap, srtYap, docxYap, suz, paylar, zamanOku, mdYap, vttYap, csvYap, aiYap, isAdaylari, isSirala, isMetni, gunYaz, aralik, duzeltmeleriAyarla, S });
     return;
   }
 
@@ -575,6 +605,12 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
+  async function duzeltmeleriYukle() {
+    const l = await K.duzeltmeleriOku();
+    duzeltmeleriAyarla(l);
+    return l;
+  }
+
   let calisiyor = false;
   let onbellek = { url: null, durum: null };
   let durumEl = null;
@@ -596,6 +632,7 @@
   }
 
   async function veriAl() {
+    await duzeltmeleriYukle().catch(() => {}); // eklenti güncellendiyse depo kapalıdır, elde olanla devam
     if (kaynak?.canli) {
       const k = canli ? canli.kayitlar() : [];
       if (!k.length) throw new Error(S.ac[kaynak.yer]);
@@ -631,22 +668,22 @@
       if (mod === 'txt') {
         const r = txtYap(d, baslik);
         indir([r.metin], 'text/plain;charset=utf-8', dosyaAdi('txt'));
-        durum(S.downloaded(r.adet));
+        durum(S.downloaded(r.adet, aralik(d)));
         yorumIste();
       } else if (mod === 'docx') {
         const r = docxYap(d, baslik);
         indir(r.parcalar, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', dosyaAdi('docx'));
-        durum(S.downloaded(r.adet));
+        durum(S.downloaded(r.adet, aralik(d)));
         yorumIste();
       } else if (mod === 'srt') {
         const r = srtYap(d);
         if (!r) durum(S.noSrt);
-        else { indir([r.metin], 'application/x-subrip;charset=utf-8', dosyaAdi('srt')); durum(S.downloaded(r.adet)); yorumIste(); }
+        else { indir([r.metin], 'application/x-subrip;charset=utf-8', dosyaAdi('srt')); durum(S.downloaded(r.adet, aralik(d))); yorumIste(); }
       } else {
         const r = txtYap(d, baslik);
         try {
           await navigator.clipboard.writeText(r.metin);
-          durum(S.copied(r.adet));
+          durum(S.copied(r.adet, aralik(d)));
         } catch {
           // Uzun toplama sırasında tıklama izni düşebiliyor; veri hazır, ikinci tık anında kopyalar
           durum(hazirdi ? S.copyFailed : S.copyRetry);
@@ -707,16 +744,24 @@
     el.innerHTML = `
       <div class="pb"><b>${xe(AYAR.ad)} Pro</b><button class="sade" id="pro-kapat" aria-label="${P.close}">✕</button></div>
       <fieldset><legend>${P.speakers}</legend>
-        <div class="kl">${kisiler.map((k, i) => `<label><input type="checkbox" data-kisi="${i}" checked><span class="ad">${xe(k.ad)}</span><span class="cu"><i style="width:${k.yuzde}%"></i></span><span class="yz">${k.yuzde}%</span></label>`).join('')}</div>
+        <div class="kl" id="kisiler"></div>
         <small>${P.shareHint}</small>
       </fieldset>
       <fieldset><legend>${P.range}</legend>
         <div class="sr"><input id="bas" aria-label="${P.from}" placeholder="${P.rangePh[0]}" inputmode="numeric"> – <input id="son" aria-label="${P.to}" placeholder="${P.rangePh[1]}" inputmode="numeric"></div>
       </fieldset>
+      <fieldset><legend>${P.duz.baslik}</legend>
+        <form class="sr" id="duz-form"><input id="duz-yanlis" list="duz-adlar" maxlength="100" aria-label="${P.duz.yanlis}" placeholder="${P.duz.yanlis}" autocomplete="off"><input id="duz-dogru" maxlength="100" aria-label="${P.duz.dogru}" placeholder="${P.duz.dogru}" autocomplete="off"><button>${P.duz.ekle}</button></form>
+        <datalist id="duz-adlar"></datalist>
+        <p id="duz-mesaj" role="status"></p>
+        <ul id="duz-liste"></ul>
+        <small>${P.duz.not}</small>
+      </fieldset>
       <fieldset><legend>${P.ai}</legend>
         <div class="sr"><select id="komut" aria-label="${P.ai}">${P.prompts.map((k, i) => `<option value="${i}">${k[0]}</option>`).join('')}</select><button data-pro="ai">${P.aiCopy}</button></div>
       </fieldset>
       <fieldset><legend>${P.save}</legend>
+        <label class="zm"><input type="checkbox" id="zamanli" checked>${P.zamanli}</label>
         <div class="sr">${[['txt', 'TXT'], ['docx', 'Word'], ['srt', 'SRT'], ['vtt', 'VTT'], ['md', 'Markdown'], ['csv', 'CSV']].map(([m, a]) => `<button data-pro="${m}">${a}</button>`).join('')}</div>
       </fieldset>
       <p id="pro-mesaj" role="status"></p>
@@ -728,7 +773,9 @@
         </form>
       </div>`;
     el.hidden = false;
-    pro = { el, url: location.href, d, kisiler };
+    const p = pro = { el, url: location.href, d, kisiler: [] };
+    kisileriCiz(p);
+    duzCiz(p).catch(() => {});
 
     const q = id => el.querySelector('#' + id);
     q('pro-kapat').addEventListener('click', proKapat);
@@ -738,12 +785,75 @@
       q('lisans-durum').textContent = P.working;
       lisansCiz(await sor('etkinlestir', { anahtar: q('anahtar').value }));
     });
+    q('duz-form').addEventListener('submit', e => {
+      e.preventDefault();
+      duzEkle(p).catch(() => { q('duz-mesaj').textContent = P.reload; });
+    });
+    q('duz-liste').addEventListener('click', async e => {
+      const id = e.target.dataset.duzSil;
+      if (!id) return;
+      try { await chrome.storage.local.remove(id); await duzYenile(p); q('duz-mesaj').textContent = ''; }
+      catch { q('duz-mesaj').textContent = P.reload; }
+    });
     q('kaldir').addEventListener('click', async () => {
       const l = await sor('kaldir');
       if (l.hata) q('lisans-durum').textContent = hataMetni(l.hata);
       else lisansCiz(l);
     });
     lisansCiz(await sor('durum'));
+  }
+
+  // Düzeltme değişince adlar da değişebilir; kapatılmış kişiler yeni adlarıyla kapalı kalır
+  function kisileriCiz(p) {
+    const kapali = [...p.el.querySelectorAll('[data-kisi]')].filter(k => !k.checked).map(k => p.kisiler[k.dataset.kisi].ad);
+    const kapaliMi = ad => kapali.some(k => k === ad || duzelt.ad(k) === ad);
+    p.kisiler = paylar(p.d);
+    p.el.querySelector('#kisiler').innerHTML = p.kisiler.map((k, i) => `<label><input type="checkbox" data-kisi="${i}"${kapaliMi(k.ad) ? '' : ' checked'}><span class="ad">${xe(k.ad)}</span><span class="cu"><i style="width:${k.yuzde}%"></i></span><span class="yz">${k.yuzde}%</span></label>`).join('');
+    p.el.querySelector('#duz-adlar').innerHTML = p.kisiler.map(k => `<option value="${xe(k.ad)}"></option>`).join('');
+  }
+
+  async function duzCiz(p) {
+    const l = await K.duzeltmeleriOku();
+    if (pro !== p) return;
+    p.el.querySelector('#duz-liste').innerHTML = l.map(x => `<li><span>${xe(x.yanlis)} → <b>${xe(x.dogru)}</b></span><button class="sade" data-duz-sil="${xe(x.id)}" aria-label="${P.duz.sil}: ${xe(x.yanlis)}">✕</button></li>`).join('');
+  }
+
+  async function duzYenile(p) {
+    await duzeltmeleriYukle();
+    if (pro !== p) return;
+    kisileriCiz(p);
+    await duzCiz(p);
+  }
+
+  // Yalnızca ekleme Pro ister; eklenmiş düzeltmeler lisans bitse de uygulanır ve silinebilir
+  async function duzEkle(p) {
+    const q = id => p.el.querySelector('#' + id);
+    const mesaj = t => { if (pro === p) q('duz-mesaj').textContent = t; };
+    const yanlis = q('duz-yanlis').value.replace(/\s+/g, ' ').trim(), dogru = q('duz-dogru').value.replace(/\s+/g, ' ').trim();
+    if (!yanlis || !dogru) return mesaj(P.duz.eksik);
+    // "Konuşmacı 1" her toplantıda başka biridir; kalıcı düzeltme sonraki toplantıda yanlış kişiye yazardı
+    if (/^\S+ \d+$/.test(yanlis) && yanlis.toLowerCase() === S.kisi(+yanlis.split(' ')[1]).toLowerCase()) return mesaj(P.duz.numarali);
+    if (p.mesgul) return;
+    p.mesgul = true;
+    try {
+      const l = await sor('durum');
+      if (l.hata) return mesaj(hataMetni(l.hata));
+      if (!l.pro && (l.lisansli || !l.kalan)) { lisansCiz(l); return mesaj(P.needPro); }
+      const goster = () => siraliKayitlar(p.d).map(k => (k.konusmaci || '') + '\n' + k.metin);
+      const once = goster(), ayni = s => s.toLowerCase() === yanlis.toLowerCase();
+      const eski = await K.duzeltmeleriOku();
+      const yeni = { [K.DUZ_ON + crypto.randomUUID()]: { yanlis, dogru, eklendi: Date.now() } };
+      // Kullanıcı düzeltilmiş adı görüyor; onu yeniden düzeltirse eski düzeltme de yeni ada gider
+      for (const { id, ...x } of eski) if (ayni(x.dogru) && !ayni(x.yanlis)) yeni[id] = { ...x, dogru };
+      await chrome.storage.local.set(yeni);
+      await chrome.storage.local.remove(eski.filter(x => ayni(x.yanlis)).map(x => x.id));
+      if (!l.pro) lisansCiz(await sor('denemeKullan'));
+      await duzYenile(p);
+      const yer = goster().filter((s, i) => s !== once[i]).length;
+      if (pro !== p) return;
+      q('duz-yanlis').value = q('duz-dogru').value = '';
+      mesaj(P.duz.eklendi(yer));
+    } finally { p.mesgul = false; }
   }
 
   async function proCalistir(mod) {
@@ -764,22 +874,22 @@
       if (l.hata) return mesaj(hataMetni(l.hata));
       if (!l.pro && (l.lisansli || !l.kalan)) { lisansCiz(l); return mesaj(P.needPro); }
 
-      const baslik = baslikAl();
+      const baslik = baslikAl(), zamanli = q('zamanli').checked;
       if (mod === 'ai') {
-        try { await navigator.clipboard.writeText(aiYap(d, baslik, P.prompts[q('komut').value][1], P.promptRule)); }
+        try { await navigator.clipboard.writeText(aiYap(d, baslik, P.prompts[q('komut').value][1], P.promptRule, zamanli)); }
         catch { return mesaj(S.copyFailed); }
         mesaj(P.aiDone);
       } else {
         const [veri, tip] = {
-          txt: () => [[txtYap(d, baslik).metin], 'text/plain;charset=utf-8'],
-          docx: () => [docxYap(d, baslik).parcalar, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+          txt: () => [[txtYap(d, baslik, zamanli).metin], 'text/plain;charset=utf-8'],
+          docx: () => [docxYap(d, baslik, zamanli).parcalar, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
           srt: () => [[srtYap(d).metin], 'application/x-subrip;charset=utf-8'],
           vtt: () => [[vttYap(d)], 'text/vtt;charset=utf-8'],
-          md: () => [[mdYap(d, baslik)], 'text/markdown;charset=utf-8'],
+          md: () => [[mdYap(d, baslik, zamanli)], 'text/markdown;charset=utf-8'],
           csv: () => [[csvYap(d, P.csv)], 'text/csv;charset=utf-8'],
         }[mod]();
         indir(veri, tip, dosyaAdi(mod));
-        mesaj(S.downloaded(adet));
+        mesaj(S.downloaded(adet, aralik(d)));
       }
       // Deneme hakkı ancak çıktı gerçekten verildikten sonra düşer
       if (!l.pro) lisansCiz(await sor('denemeKullan'));
@@ -983,6 +1093,16 @@
         .sade:hover { background:#262C49; }
         #pro-mesaj { margin:10px 0 0; font-weight:600; }
         #pro-mesaj:empty { display:none; }
+        .zm { display:flex; align-items:center; gap:8px; margin-bottom:8px; cursor:pointer; }
+        .zm input { accent-color:var(--v); margin:0; }
+        #duz-form input { flex:1; min-width:0; }
+        #duz-mesaj { margin:6px 0 0; font-weight:600; }
+        #duz-mesaj:empty { display:none; }
+        #duz-liste { list-style:none; margin:6px 0; padding:0; max-height:110px; overflow:auto; }
+        #duz-liste:empty { display:none; }
+        #duz-liste li { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        #duz-liste span { min-width:0; overflow-wrap:anywhere; }
+        #duz-liste button { text-decoration:none; }
         .ls { margin-top:12px; padding-top:10px; border-top:1px solid #444; }
         .ls form .sr { margin-top:8px; }
         .ls a { color:var(--y); }
