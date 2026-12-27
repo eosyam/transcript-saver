@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How to turn a Microsoft Teams transcript into SRT subtitles · Transcript Saver</title>
+<title>How to turn a Microsoft Teams transcript into SRT subtitles · Sivri</title>
 <meta name="description" content="Teams gives you transcripts as .vtt or .docx, but most video tools want .srt. Here is how I turn a Teams meeting transcript into SRT subtitles, by hand or in one click.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://eosyam.github.io/transcript-saver/teams-transcript-to-srt/">
@@ -44,7 +44,7 @@
    "name": "Can I get SRT if I wasn't the meeting organizer?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "The Download button in Recap is usually limited to the organizer. If you can open the recording page and see the transcript, Transcript Saver can save it as SRT from there."
+    "text": "The Download button in Recap is usually limited to the organizer. If you can open the recording page and see the transcript, Sivri can save it as SRT from there."
    }
   },
   {
@@ -52,7 +52,7 @@
    "name": "Will the SRT include speaker names?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Yes. Transcript Saver writes the speaker name before each line, for example \"Ayşe Kaya: Let's start with the roadmap.\""
+    "text": "Yes. Sivri writes the speaker name before each line, for example \"Ayşe Kaya: Let's start with the roadmap.\""
    }
   },
   {
@@ -69,14 +69,14 @@
 <style>
   :root {
     --bg: #f7f7fb; --surface: #ffffff; --fg: #1d1e2c; --muted: #5c5f78; --line: #dfe0ec;
-    --accent: #4f52b2; --accent-bg: #e9e9f8; --ok: #15803d; --ok-bg: #e8f5ec; --warn: #92400e; --warn-bg: #fdf3e3;
+    --accent: #b8300d; --accent-bg: #fbe9e3; --ok: #15803d; --ok-bg: #e8f5ec; --warn: #92400e; --warn-bg: #fdf3e3;
     --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #14151f; --surface: #1c1d2a; --fg: #e8e9f3; --muted: #a2a5bf; --line: #2e3044;
-      --accent: #9da0f0; --accent-bg: #26284a; --ok: #6fd394; --ok-bg: #16281e; --warn: #f0b866; --warn-bg: #2a2214; color-scheme: dark; }
+      --accent: #ff7a57; --accent-bg: #3d2a23; --ok: #6fd394; --ok-bg: #16281e; --warn: #f0b866; --warn-bg: #2a2214; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.7 var(--font-body); padding: 40px 16px 64px; }
@@ -122,7 +122,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Transcript Saver · Guide</div>
+    <div class="eyebrow">Sivri · Guide</div>
     <h1>How to turn a Microsoft Teams transcript into SRT subtitles</h1>
     <p class="meta">Updated 4 November 2026 · SubRip (.srt) and WebVTT (.vtt) · <a href="tr/" hreflang="tr" lang="tr">Türkçe</a></p>
   </header>
@@ -134,7 +134,7 @@
     <ul>
       <li>Teams lets meeting organizers download the transcript as <code>.vtt</code> from Recap → Transcript → Download.</li>
       <li>SRT is almost the same as VTT: numbered cues, a comma before the milliseconds, and no <code>WEBVTT</code> header.</li>
-      <li>If you can open the recording page but can't download, Transcript Saver saves an <code>.srt</code> straight from the transcript panel.</li>
+      <li>If you can open the recording page but can't download, Sivri (formerly Transcript Saver) saves an <code>.srt</code> straight from the transcript panel.</li>
     </ul>
   </div>
 
@@ -165,15 +165,15 @@
   </section>
 
   <section>
-    <h2>Method 2: Save SRT from the recording page with Transcript Saver</h2>
+    <h2>Method 2: Save SRT from the recording page with Sivri</h2>
     <p>This is what I use when there's no Download button for me, or I just don't want to edit timestamps by hand.</p>
     <ol>
-      <li>Install <a href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=teams-transcript-to-srt">Transcript Saver</a> in Chrome or Edge.</li>
+      <li>Install <a href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=teams-transcript-to-srt">Sivri</a> in Chrome or Edge.</li>
       <li>Open the meeting recording in the Stream / SharePoint player (the page ends in <code>stream.aspx</code>).</li>
       <li>Open the <strong>Transcript</strong> panel next to the video.</li>
-      <li>Click <strong>SRT</strong> in the small Transcript Saver toolbar. The file lands in your downloads folder, with speaker names in front of each line.</li>
+      <li>Click <strong>SRT</strong> in the small Sivri toolbar. The file lands in your downloads folder, with speaker names in front of each line.</li>
     </ol>
-    <p>One honest note: the transcript panel only gives the moment each line starts. Transcript Saver lets each subtitle run until the next line begins, up to 15 seconds, so timings are close but not frame-perfect. For meeting recordings that is usually all you need.</p>
+    <p>One honest note: the transcript panel only gives the moment each line starts. Sivri lets each subtitle run until the next line begins, up to 15 seconds, so timings are close but not frame-perfect. For meeting recordings that is usually all you need.</p>
   </section>
 
   <section>
@@ -181,16 +181,16 @@
 <h3>Why does my video tool reject the Teams transcript file?</h3>
 <p>Teams exports WebVTT (.vtt), and many editors and learning platforms only accept SubRip (.srt). Convert the file or save it as SRT directly.</p>
 <h3>Can I get SRT if I wasn't the meeting organizer?</h3>
-<p>The Download button in Recap is usually limited to the organizer. If you can open the recording page and see the transcript, Transcript Saver can save it as SRT from there.</p>
+<p>The Download button in Recap is usually limited to the organizer. If you can open the recording page and see the transcript, Sivri can save it as SRT from there.</p>
 <h3>Will the SRT include speaker names?</h3>
-<p>Yes. Transcript Saver writes the speaker name before each line, for example "Ayşe Kaya: Let's start with the roadmap."</p>
+<p>Yes. Sivri writes the speaker name before each line, for example "Ayşe Kaya: Let's start with the roadmap."</p>
 <h3>Does it work for meetings that weren't transcribed?</h3>
 <p>No. Transcription has to be turned on during the meeting; there is nothing to convert otherwise.</p>
   </section>
 
   <div class="cta-end">
     <strong>Need SRT subtitles from a Teams recording?</strong>
-    <p class="cta"><a class="btn" href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=teams-transcript-to-srt" rel="noopener">Add Transcript Saver to Chrome</a></p>
+    <p class="cta"><a class="btn" href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=teams-transcript-to-srt" rel="noopener">Add Sivri to Chrome</a></p>
   </div>
 
   <section>
@@ -198,10 +198,10 @@
     <ul><li><a href="../how-to-download-teams-transcript/">How to download a Microsoft Teams transcript</a></li><li><a href="../teams-transcript-without-timestamps/">How to get a clean Teams transcript without timestamps</a></li><li><a href="../blog/">All guides</a></li></ul>
   </section>
 
-  <p class="muted">Transcript Saver is an independent tool I make on my own. It is not affiliated with, sponsored or endorsed by Microsoft. Microsoft, Teams, SharePoint and Stream are trademarks of the Microsoft group of companies.</p>
+  <p class="muted">Sivri is an independent tool I make on my own. It is not affiliated with, sponsored or endorsed by Microsoft. Microsoft, Teams, SharePoint and Stream are trademarks of the Microsoft group of companies.</p>
 
   <footer>
-    <span>Transcript Saver · Guide · Updated 4 November 2026</span>
+    <span>Sivri · Guide · Updated 4 November 2026</span>
     <a href="../">Privacy Policy</a>
     <a href="https://getstampcheck.com/">Stampcheck: free email HTML checker</a>
   </footer>

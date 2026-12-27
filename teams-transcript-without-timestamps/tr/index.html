@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Her satırda zaman damgası olmadan temiz Teams transkripti · Transcript Saver</title>
+<title>Her satırda zaman damgası olmadan temiz Teams transkripti · Sivri</title>
 <meta name="description" content="Teams transkript indirmesi her kısa satıra bir zaman ve isim koyuyor. Bunu not almak ya da yapay zekâya özetletmek için temiz, okunur metne nasıl çevirdiğimi anlatıyorum.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://eosyam.github.io/transcript-saver/teams-transcript-without-timestamps/tr/">
@@ -36,7 +36,7 @@
    "name": "Teams transkriptini zaman damgası olmadan indirebilir miyim?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Teams'in kendi indirmeleri her zaman zaman bilgisi içerir. Bul ve değiştir ile silebilir ya da Transcript Saver ile satır başına değil konuşma sırası başına tek zaman tutan bir TXT kaydedebilirsin."
+    "text": "Teams'in kendi indirmeleri her zaman zaman bilgisi içerir. Bul ve değiştir ile silebilir ya da Sivri ile satır başına değil konuşma sırası başına tek zaman tutan bir TXT kaydedebilirsin."
    }
   },
   {
@@ -44,7 +44,7 @@
    "name": "Aynı konuşmacı neden art arda birçok kez görünüyor?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Teams, altyazılar gibi her duraksamada yeni satır başlatır. Transcript Saver aynı kişinin art arda satırlarını tek blokta birleştirir."
+    "text": "Teams, altyazılar gibi her duraksamada yeni satır başlatır. Sivri aynı kişinin art arda satırlarını tek blokta birleştirir."
    }
   },
   {
@@ -60,7 +60,7 @@
    "name": "Kaydı yalnızca görüntüleyebiliyorsam çalışır mı?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Kayıt sayfasını açıp transkript panelini görebiliyorsan Transcript Saver kaydedebilir ya da kopyalayabilir."
+    "text": "Kayıt sayfasını açıp transkript panelini görebiliyorsan Sivri kaydedebilir ya da kopyalayabilir."
    }
   }
  ]
@@ -69,14 +69,14 @@
 <style>
   :root {
     --bg: #f7f7fb; --surface: #ffffff; --fg: #1d1e2c; --muted: #5c5f78; --line: #dfe0ec;
-    --accent: #4f52b2; --accent-bg: #e9e9f8; --ok: #15803d; --ok-bg: #e8f5ec; --warn: #92400e; --warn-bg: #fdf3e3;
+    --accent: #b8300d; --accent-bg: #fbe9e3; --ok: #15803d; --ok-bg: #e8f5ec; --warn: #92400e; --warn-bg: #fdf3e3;
     --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #14151f; --surface: #1c1d2a; --fg: #e8e9f3; --muted: #a2a5bf; --line: #2e3044;
-      --accent: #9da0f0; --accent-bg: #26284a; --ok: #6fd394; --ok-bg: #16281e; --warn: #f0b866; --warn-bg: #2a2214; color-scheme: dark; }
+      --accent: #ff7a57; --accent-bg: #3d2a23; --ok: #6fd394; --ok-bg: #16281e; --warn: #f0b866; --warn-bg: #2a2214; color-scheme: dark; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.7 var(--font-body); padding: 40px 16px 64px; }
@@ -122,7 +122,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Transcript Saver · Rehber</div>
+    <div class="eyebrow">Sivri · Rehber</div>
     <h1>Her satırda zaman damgası olmadan temiz Teams transkripti</h1>
     <p class="meta">Güncelleme: 4 Kasım 2026 · TXT, Word (.docx) · <a href="../" hreflang="en" lang="en">English</a></p>
   </header>
@@ -133,7 +133,7 @@
     <h2>Kısaca</h2>
     <ul>
       <li>Teams'in kendi <code>.docx</code> ve <code>.vtt</code> indirmeleri her satırda zaman bilgisini tutar. Bul ve değiştir ile temizleyebilirsin.</li>
-      <li>Transcript Saver'ın <strong>TXT</strong> çıktısı, aynı kişinin art arda satırlarını tek zamanlı tek blokta toplar; çok daha kolay okunur.</li>
+      <li>Sivri'nin (eski adıyla Transcript Saver) <strong>TXT</strong> çıktısı, aynı kişinin art arda satırlarını tek zamanlı tek blokta toplar; çok daha kolay okunur.</li>
       <li><strong>Kopyala</strong> düğmesi temiz metni panoya alır, yapay zekâ asistanına yapıştırmaya hazır.</li>
     </ul>
   </div>
@@ -157,9 +157,9 @@
   </section>
 
   <section>
-    <h2>Yöntem 2: Transcript Saver ile temiz metin kaydet</h2>
+    <h2>Yöntem 2: Sivri ile temiz metin kaydet</h2>
     <ol>
-      <li><a href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=teams-transcript-without-timestamps">Transcript Saver</a>'ı Chrome ya da Edge'e kur.</li>
+      <li><a href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=teams-transcript-without-timestamps">Sivri</a>'yi Chrome ya da Edge'e kur.</li>
       <li>Kaydı Stream / SharePoint oynatıcısında aç ve <strong>Transkript</strong> panelini aç.</li>
       <li>İndirmek için <strong>TXT</strong>'ye, panoya almak için <strong>Kopyala</strong>'ya bas.</li>
     </ol>
@@ -176,18 +176,18 @@
   <section>
     <h2>Sık sorulanlar</h2>
 <h3>Teams transkriptini zaman damgası olmadan indirebilir miyim?</h3>
-<p>Teams'in kendi indirmeleri her zaman zaman bilgisi içerir. Bul ve değiştir ile silebilir ya da Transcript Saver ile satır başına değil konuşma sırası başına tek zaman tutan bir TXT kaydedebilirsin.</p>
+<p>Teams'in kendi indirmeleri her zaman zaman bilgisi içerir. Bul ve değiştir ile silebilir ya da Sivri ile satır başına değil konuşma sırası başına tek zaman tutan bir TXT kaydedebilirsin.</p>
 <h3>Aynı konuşmacı neden art arda birçok kez görünüyor?</h3>
-<p>Teams, altyazılar gibi her duraksamada yeni satır başlatır. Transcript Saver aynı kişinin art arda satırlarını tek blokta birleştirir.</p>
+<p>Teams, altyazılar gibi her duraksamada yeni satır başlatır. Sivri aynı kişinin art arda satırlarını tek blokta birleştirir.</p>
 <h3>ChatGPT ya da Claude'a yapıştırmak için en iyi format hangisi?</h3>
 <p>Konuşmacıya göre gruplanmış düz metin. Ham transkriptten kısa olduğu için uzun toplantılar tek mesaja daha sık sığar.</p>
 <h3>Kaydı yalnızca görüntüleyebiliyorsam çalışır mı?</h3>
-<p>Kayıt sayfasını açıp transkript panelini görebiliyorsan Transcript Saver kaydedebilir ya da kopyalayabilir.</p>
+<p>Kayıt sayfasını açıp transkript panelini görebiliyorsan Sivri kaydedebilir ya da kopyalayabilir.</p>
   </section>
 
   <div class="cta-end">
     <strong>Tek tıkla temiz toplantı metni mi istiyorsun?</strong>
-    <p class="cta"><a class="btn" href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=teams-transcript-without-timestamps" rel="noopener">Transcript Saver'ı Chrome'a ekle</a></p>
+    <p class="cta"><a class="btn" href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=teams-transcript-without-timestamps" rel="noopener">Sivri'yi Chrome'a ekle</a></p>
   </div>
 
   <section>
@@ -195,10 +195,10 @@
     <ul><li><a href="../../how-to-download-teams-transcript/tr/">Microsoft Teams transkripti nasıl indirilir</a></li><li><a href="../../teams-transcript-to-srt/tr/">Teams transkripti SRT altyazıya nasıl çevrilir</a></li><li><a href="../../blog/tr/">Tüm rehberler</a></li></ul>
   </section>
 
-  <p class="muted">Transcript Saver, kendi başıma geliştirdiğim bağımsız bir araçtır. Microsoft ile bağlantılı değildir, Microsoft tarafından desteklenmez veya onaylanmaz. Microsoft, Teams, SharePoint ve Stream, Microsoft şirketler grubunun ticari markalarıdır.</p>
+  <p class="muted">Sivri, kendi başıma geliştirdiğim bağımsız bir araçtır. Microsoft ile bağlantılı değildir, Microsoft tarafından desteklenmez veya onaylanmaz. Microsoft, Teams, SharePoint ve Stream, Microsoft şirketler grubunun ticari markalarıdır.</p>
 
   <footer>
-    <span>Transcript Saver · Rehber · Güncelleme: 4 Kasım 2026</span>
+    <span>Sivri · Rehber · Güncelleme: 4 Kasım 2026</span>
     <a href="../../">Gizlilik Politikası</a>
     <a href="https://getstampcheck.com/">Stampcheck: ücretsiz e-posta HTML kontrolü</a>
   </footer>
