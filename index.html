@@ -64,7 +64,7 @@
   <section id="en" lang="en">
     <div class="glance">
       <h2>In short</h2>
-      <ul><li>Your transcript never leaves your browser.</li><li>FoxeyGPT has no accounts, no analytics and no tracking.</li><li>It has no AI model inside and does not send your transcript to one.</li><li>It reads a transcript only when you click one of its buttons, and only on the page you have open.</li><li>The free features send nothing. A Pro license is checked with our payment provider, Polar.</li><li>This website (not the extension) uses Google Analytics to count page visits.</li></ul>
+      <ul><li>Your transcript never leaves your browser.</li><li>FoxeyGPT has no accounts, no analytics and no tracking.</li><li>It has no AI model inside and does not send your transcript to one.</li><li>On recording pages it reads the transcript only when you click one of its buttons. In Google Meet and Zoom meetings, which are off until you turn them on, it reads the captions while they are showing.</li><li>The free features send nothing. A Pro license is checked with our payment provider, Polar.</li><li>This website (not the extension) uses Google Analytics to count page visits.</li></ul>
     </div>
 
     <h2 class="part">Privacy Policy</h2>
@@ -76,14 +76,16 @@
 
     <div class="item">
       <h3>What it reads</h3>
-      <p>When you click a button, it reads the transcript text and page title of the Microsoft Stream / SharePoint recording page you have open. This stays in the tab's memory and is cleared when you close or reload the page.</p>
+      <p>When you click a button, it reads the transcript text and page title of the Microsoft Stream / SharePoint recording page you have open. If you turned Zoom on, it does the same on Zoom cloud recording pages. This stays in the tab's memory and is cleared when you close or reload the page.</p>
+      <p>Google Meet and Zoom are off until you turn them on in the extension's window and allow access in Chrome. After that, while captions are showing in a meeting open in your browser, it reads the captions, the speakers' names, the meeting title and address. In Zoom it also reads names and profile picture addresses from the participant list and video tiles, to put names to the captions. It does not record audio or video. When captions are off, it reads no speech.</p>
+      <p>Tell the other participants when you keep notes of a meeting, and follow the rules that apply where you are.</p>
     </div>
 
     <div class="item">
       <h3>What it stores</h3>
       <p>Only the following, in your browser:</p>
-      <ul><li>whether the rating prompt was shown</li><li>how many free Pro tries you used</li><li>if you use Pro: your license key, activation ID and last check time</li><li>if you add follow-up tasks: the task text, owner, due date, whether it is done, when you added it, and the title and link of the recording</li></ul>
-      <p>Transcripts are not stored. A sentence from one is kept only if you add it as a task. Follow-up tasks stay in your browser and are not sent to us or to Polar.</p>
+      <ul><li>whether the rating prompt was shown</li><li>how many free Pro tries you used</li><li>if you use Pro: your license key, activation ID and last check time</li><li>if you add follow-up tasks: the task text, owner, due date, whether it is done, when you added it, and the title and link of the recording or meeting</li><li>if you turned on Google Meet or Zoom: the text collected from a live meeting's captions, with speaker names, times, and the meeting's title and address, so that closing the tab does not lose it</li></ul>
+      <p>A live meeting is deleted 7 days after its last caption, the next time the extension runs. Transcripts of recordings are not stored; a sentence from one is kept only if you add it as a task. All of this stays in your browser and is not sent to us or to Polar.</p>
     </div>
 
     <div class="item">
@@ -104,12 +106,13 @@
 
     <div class="item">
       <h3>Removing your data</h3>
-      <p>"Remove license from this device" in the Pro panel deletes the license record. You can delete each follow-up task from the list. Uninstalling the extension deletes everything it stored in your browser.</p>
+      <p>"Remove license from this device" in the Pro panel deletes the license record. You can delete each follow-up task from the list, and each live meeting from "Recent meetings" in the extension's window. You can turn Google Meet and Zoom off in the same window, which also removes the access. Uninstalling the extension deletes everything it stored in your browser.</p>
     </div>
 
     <div class="item">
       <h3>Permissions</h3>
       <p>Access to <code>https://*.sharepoint.com/*</code> is used to show the toolbar on the player page (<code>stream.aspx</code>). The <code>storage</code> permission is used for the records listed above.</p>
+      <p>Access to <code>https://meet.google.com/*</code> and <code>https://*.zoom.us/*</code> is optional and is asked for only when you turn them on. The <code>scripting</code> permission is used to show the toolbar on those pages once you have.</p>
     </div>
 
     <div class="item">
@@ -137,13 +140,13 @@
       <p>Questions about this policy can be sent through the developer contact shown on the extension's Chrome Web Store or Microsoft Edge Add-ons listing.</p>
     </div>
 
-    <p class="muted">FoxeyGPT is an independent product. It is not affiliated with, sponsored or endorsed by OpenAI or Microsoft. Microsoft, SharePoint, Teams and Stream are trademarks of the Microsoft group of companies.</p>
+    <p class="muted">FoxeyGPT is an independent product. It is not affiliated with, sponsored or endorsed by OpenAI, Microsoft, Google or Zoom. Microsoft, SharePoint, Teams and Stream are trademarks of the Microsoft group of companies. Google Meet is a trademark of Google LLC. Zoom is a trademark of Zoom Communications, Inc.</p>
   </section>
 
   <section id="tr" lang="tr">
     <div class="glance">
       <h2>Kısaca</h2>
-      <ul><li>Transkriptin tarayıcından çıkmaz.</li><li>FoxeyGPT'nin hesabı, analitiği ve izlemesi yoktur.</li><li>İçinde yapay zekâ modeli yoktur ve transkriptini bir yapay zekâya göndermez.</li><li>Transkripti yalnızca butonlarından birine bastığında ve yalnızca açık olan sayfada okur.</li><li>Ücretsiz özellikler hiçbir yere istek göndermez. Pro lisansı, ödeme sağlayıcımız Polar'da doğrulanır.</li><li>Bu web sitesi (eklenti değil) sayfa ziyaretlerini saymak için Google Analytics kullanır.</li></ul>
+      <ul><li>Transkriptin tarayıcından çıkmaz.</li><li>FoxeyGPT'nin hesabı, analitiği ve izlemesi yoktur.</li><li>İçinde yapay zekâ modeli yoktur ve transkriptini bir yapay zekâya göndermez.</li><li>Kayıt sayfalarında transkripti yalnızca bir butonuna bastığında okur. Sen açana kadar kapalı olan Google Meet ve Zoom toplantılarında ise altyazılar göründüğü sürece onları okur.</li><li>Ücretsiz özellikler hiçbir yere istek göndermez. Pro lisansı, ödeme sağlayıcımız Polar'da doğrulanır.</li><li>Bu web sitesi (eklenti değil) sayfa ziyaretlerini saymak için Google Analytics kullanır.</li></ul>
     </div>
 
     <h2 class="part">Gizlilik Politikası</h2>
@@ -155,14 +158,16 @@
 
     <div class="item">
       <h3>Neyi okur</h3>
-      <p>Bir butona bastığında, açık olan Microsoft Stream / SharePoint kayıt sayfasındaki transkript metnini ve sayfa başlığını okur. Bu veri sekmenin belleğinde kalır, sayfayı kapattığında ya da yenilediğinde silinir.</p>
+      <p>Bir butona bastığında, açık olan Microsoft Stream / SharePoint kayıt sayfasındaki transkript metnini ve sayfa başlığını okur. Zoom'u açtıysan Zoom bulut kaydı sayfalarında da aynısını yapar. Bu veri sekmenin belleğinde kalır, sayfayı kapattığında ya da yenilediğinde silinir.</p>
+      <p>Google Meet ve Zoom, sen eklentinin penceresinden açıp Chrome'da erişime izin verene kadar kapalıdır. Açtıktan sonra, tarayıcındaki bir toplantıda altyazılar göründüğü sürece altyazıları, konuşanların adlarını, toplantının başlığını ve adresini okur. Zoom'da altyazıları kişilerle eşleştirmek için katılımcı listesindeki ve görüntü kutularındaki adları ve profil resmi adreslerini de okur. Ses ya da görüntü kaydetmez. Altyazı kapalıyken konuşma okumaz.</p>
+      <p>Bir toplantının notunu tutarken diğer katılımcılara haber ver ve bulunduğun yerdeki kurallara uy.</p>
     </div>
 
     <div class="item">
       <h3>Neyi saklar</h3>
       <p>Tarayıcında yalnızca şunları tutar:</p>
-      <ul><li>puan isteğinin gösterildiği bilgisi</li><li>kullandığın ücretsiz Pro denemesi sayısı</li><li>Pro kullanıyorsan lisans anahtarın, etkinleştirme numaran ve son kontrol zamanı</li><li>takip listesine iş eklersen işin metni, sorumlusu, son tarihi, bitip bitmediği, ne zaman eklendiği, kaydın başlığı ve linki</li></ul>
-      <p>Transkript saklanmaz. İçinden bir cümle, ancak onu iş olarak eklersen saklanır. Takip listesi tarayıcında kalır, bize ya da Polar'a gönderilmez.</p>
+      <ul><li>puan isteğinin gösterildiği bilgisi</li><li>kullandığın ücretsiz Pro denemesi sayısı</li><li>Pro kullanıyorsan lisans anahtarın, etkinleştirme numaran ve son kontrol zamanı</li><li>takip listesine iş eklersen işin metni, sorumlusu, son tarihi, bitip bitmediği, ne zaman eklendiği, kaydın ya da toplantının başlığı ve linki</li><li>Google Meet ya da Zoom'u açtıysan canlı toplantının altyazılarından toplanan metin, konuşanların adları, zamanlar, toplantının başlığı ve adresi; böylece sekmeyi kapatınca kaybolmaz</li></ul>
+      <p>Canlı toplantı, son altyazıdan 7 gün sonra, eklenti bir sonraki çalıştığında silinir. Kayıtların transkripti saklanmaz; içinden bir cümle, ancak onu iş olarak eklersen saklanır. Bunların hepsi tarayıcında kalır, bize ya da Polar'a gönderilmez.</p>
     </div>
 
     <div class="item">
@@ -183,12 +188,13 @@
 
     <div class="item">
       <h3>Verilerini silme</h3>
-      <p>Pro panelindeki "Lisansı bu cihazdan kaldır" bağlantısı lisans kaydını siler. Takip listesindeki her işi listeden silebilirsin. Eklentiyi kaldırdığında tarayıcıda sakladığı her şey silinir.</p>
+      <p>Pro panelindeki "Lisansı bu cihazdan kaldır" bağlantısı lisans kaydını siler. Takip listesindeki her işi listeden, her canlı toplantıyı eklenti penceresindeki "Son toplantılar" bölümünden silebilirsin. Google Meet ve Zoom'u aynı pencereden kapatabilirsin, bu erişimi de kaldırır. Eklentiyi kaldırdığında tarayıcıda sakladığı her şey silinir.</p>
     </div>
 
     <div class="item">
       <h3>İzinler</h3>
       <p><code>https://*.sharepoint.com/*</code> erişimi, araç çubuğunu oynatıcı sayfasında (<code>stream.aspx</code>) göstermek içindir. <code>storage</code> izni yukarıdaki kayıtlar içindir.</p>
+      <p><code>https://meet.google.com/*</code> ve <code>https://*.zoom.us/*</code> erişimi isteğe bağlıdır, yalnızca bunları açtığında istenir. <code>scripting</code> izni, açtıktan sonra araç çubuğunu o sayfalarda göstermek içindir.</p>
     </div>
 
     <div class="item">
@@ -216,7 +222,7 @@
       <p>Bu politikayla ilgili sorularını, eklentinin Chrome Web Store veya Microsoft Edge Add-ons sayfasındaki geliştirici iletişim bilgisi üzerinden iletebilirsin.</p>
     </div>
 
-    <p class="muted">FoxeyGPT bağımsız bir üründür; OpenAI veya Microsoft ile bağlantılı değildir, onlar tarafından desteklenmez veya onaylanmaz. Microsoft, SharePoint, Teams ve Stream, Microsoft şirketler grubunun ticari markalarıdır.</p>
+    <p class="muted">FoxeyGPT bağımsız bir üründür; OpenAI, Microsoft, Google veya Zoom ile bağlantılı değildir, onlar tarafından desteklenmez veya onaylanmaz. Microsoft, SharePoint, Teams ve Stream, Microsoft şirketler grubunun ticari markalarıdır. Google Meet, Google LLC'nin; Zoom, Zoom Communications, Inc.'in ticari markasıdır.</p>
   </section>
 
   <footer>FoxeyGPT · Privacy Policy · Last updated 27 December 2026 · Also by the same developer: <a href="https://getstampcheck.com/">Stampcheck: free email HTML checker</a></footer>

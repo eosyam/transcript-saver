@@ -1,8 +1,8 @@
-// Lisans işlemleri. Polar'a yalnızca lisans anahtarı ve genel bir cihaz etiketi gider;
+// Lisans işlemleri ile Meet ve Zoom'un açılıp kapanması. Polar'a yalnızca lisans anahtarı ve genel bir cihaz etiketi gider;
 // transkript, sayfa adresi ya da başlığı hiçbir zaman bu dosyaya ulaşmaz.
-importScripts('config.js');
+importScripts('config.js', 'kaynaklar.js');
 
-const { ad, deneme: DENEME, polar: POLAR, onizleme: ONIZLEME } = globalThis.TS_CONFIG;
+const { ad, yerler: YERLER, deneme: DENEME, polar: POLAR, onizleme: ONIZLEME } = globalThis.TS_CONFIG;
 const GUN = 24 * 60 * 60 * 1000;
 const KONTROL_ARALIGI = 7 * GUN;   // lisans bu kadar sürede bir yeniden doğrulanır
 const CEVRIMDISI_SURE = 30 * GUN;  // Polar'a ulaşılamazsa Pro bu kadar süre açık kalır
@@ -85,3 +85,50 @@ chrome.runtime.onMessage.addListener((m, _gonderen, yanitla) => {
   ISLER[m.is](m).then(yanitla, () => yanitla({ hata: 'baglanti' }));
   return true;
 });
+
+// ---------- Meet ve Zoom ----------
+// Yeni bir zorunlu site erişimi, eklentiyi var olan kullanıcılarda onay verene kadar kapatır.
+// Bu yüzden erişim isteğe bağlıdır ve content script izin verildikten sonra kaydedilir.
+const DOSYALAR = ['config.js', 'kaynaklar.js', 'content.js'];
+
+async function yerleriEsitle() {
+  const kayitli = new Set((await chrome.scripting.getRegisteredContentScripts()).map(k => k.id));
+  for (const [id, { adresler }] of Object.entries(YERLER)) {
+    const izin = await chrome.permissions.contains({ origins: adresler });
+    if (izin && !kayitli.has(id)) {
+      await chrome.scripting.registerContentScripts([{ id, matches: adresler, js: DOSYALAR, runAt: 'document_idle' }]);
+    } else if (!izin && kayitli.has(id)) {
+      await chrome.scripting.unregisterContentScripts({ ids: [id] });
+    }
+  }
+}
+
+// Süresi dolan canlı toplantı kayıtlarını siler
+async function eskileriSil() {
+  const { CANLI_ON, SAKLAMA } = globalThis.TS_KAYNAK;
+  const eski = Object.entries(await chrome.storage.local.get(null))
+    .filter(([k, v]) => k.startsWith(CANLI_ON) && Date.now() - v.son > SAKLAMA).map(([k]) => k);
+  if (eski.length) await chrome.storage.local.remove(eski);
+}
+
+// Aynı anda gelen olaylar aynı kaydı iki kez eklemesin diye sırayla çalışır
+let esitleme = Promise.resolve();
+const esitle = () => (esitleme = esitleme.then(yerleriEsitle).catch(e => console.error(e)));
+
+chrome.permissions.onAdded.addListener(async ({ origins = [] }) => {
+  await esitle();
+  // İzin verildiğinde açık duran toplantı sekmesi yenilenmeden çalışsın
+  for (const { adresler } of Object.values(YERLER)) {
+    if (!adresler.some(a => origins.includes(a))) continue;
+    for (const { id } of await chrome.tabs.query({ url: adresler })) {
+      chrome.scripting.executeScript({ target: { tabId: id }, files: DOSYALAR }).catch(() => {});
+    }
+  }
+});
+chrome.permissions.onRemoved.addListener(esitle);
+chrome.runtime.onStartup.addListener(esitle);
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  esitle(); // güncelleme, kayıtlı content script'leri siler
+  if (reason === 'install') chrome.tabs.create({ url: 'popup.html?sekme' });
+});
+eskileriSil().catch(() => {});

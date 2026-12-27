@@ -1,5 +1,8 @@
 (() => {
+  if (globalThis.__TS_YUKLU__) return; // izin yeni verildiğinde aynı sayfaya iki kez eklenebilir
+  globalThis.__TS_YUKLU__ = true;
   const AYAR = globalThis.TS_CONFIG;
+  const K = globalThis.TS_KAYNAK;
   const KOK_ID = 'transcript-saver-root';
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ZAMAN_RE = /\b\d{1,2}:\d{2}(?::\d{2})?\b/g;
@@ -10,6 +13,17 @@
     title: 'Transkript',
     copy: 'Kopyala',
     openPanel: 'Önce transkript panelini aç',
+    ac: {
+      meet: 'Altyazıyı aç, not almaya başlayayım (c tuşu)',
+      zoom: 'Altyazıyı aç, not almaya başlayayım (Diğer > Altyazılar)',
+      zoomKayit: 'Bu sayfada transkript bulunamadı. Kaydın transkript sekmesini aç',
+      kayit: 'Bu toplantı artık kayıtlı değil',
+    },
+    canli: n => `Dinliyor: ${n} konuşma`,
+    durdu: n => `Altyazı kapalı: ${n} konuşma`,
+    adsiz: 'Adlar için Katılımcılar panelini aç',
+    kisi: n => `Konuşmacı ${n}`,
+    kucult: 'Küçült', buyut: 'Araç çubuğunu aç',
     collecting: n => `Toplanıyor… ${n}`,
     downloaded: n => `İndirildi: ${n} konuşma`,
     copied: n => `Kopyalandı: ${n} konuşma`,
@@ -83,6 +97,17 @@
     title: 'Transcript',
     copy: 'Copy',
     openPanel: 'Open the transcript panel first',
+    ac: {
+      meet: 'Turn on captions to start (press c)',
+      zoom: 'Turn on captions to start (More > Captions)',
+      zoomKayit: 'No transcript found on this page. Open the recording\'s transcript tab',
+      kayit: 'This meeting is no longer saved',
+    },
+    canli: n => `Listening: ${n} ${n === 1 ? 'entry' : 'entries'}`,
+    durdu: n => `Captions are off: ${n} ${n === 1 ? 'entry' : 'entries'}`,
+    adsiz: 'Open the Participants panel to get names',
+    kisi: n => `Speaker ${n}`,
+    kucult: 'Minimize', buyut: 'Open the toolbar',
     collecting: n => `Collecting… ${n}`,
     downloaded: n => `Downloaded: ${n} entries`,
     copied: n => `Copied: ${n} entries`,
@@ -488,7 +513,9 @@
   }
 
   // ---------- Panel bulma ve toplama ----------
-  const oynaticiSayfasiMi = () => /stream\.aspx/i.test(location.href);
+  let kaynak = null;  // açık sayfanın türü (kaynaklar.js), tanınmayan sayfada null
+  let canli = null;   // Meet ya da Zoom toplantısında altyazı dinleyicisi
+  let kayitli = null; // kayit.html'de açılan toplantı
 
   function paneliBul() {
     const adaylar = [...document.querySelectorAll('div, section, ul')]
@@ -525,6 +552,9 @@
 
   // ---------- Dosya / pano ----------
   function baslikAl() {
+    if (canli) return canli.baslik();
+    if (kayitli) return kayitli.baslik;
+    if (kaynak?.yer === 'zoomKayit') return K.toplantiAdi('zoom', document.title);
     return (document.title || S.fallbackTitle).replace(/\s+/g, ' ').trim();
   }
   function dosyaAdi(uzanti) {
@@ -559,10 +589,27 @@
   }
 
   async function veriAl() {
+    if (kaynak?.canli) {
+      const k = canli ? canli.kayitlar() : [];
+      if (!k.length) throw new Error(S.ac[kaynak.yer]);
+      return K.durumYap(k); // toplantı sürüyor, önbelleğe alınmaz
+    }
+    if (kaynak?.yer === 'kayit') {
+      kayitli = (await chrome.storage.local.get(kaynak.anahtar))[kaynak.anahtar] || null;
+      if (!kayitli) throw new Error(S.ac.kayit);
+      return K.durumYap(kayitli.kayitlar);
+    }
     if (onbellek.url === location.href && onbellek.durum) return onbellek.durum;
-    const panel = paneliBul();
-    if (!panel) throw new Error(S.openPanel);
-    const d = await topla(panel, n => durum(S.collecting(n)));
+    let d;
+    if (kaynak?.yer === 'zoomKayit') {
+      const k = await K.zoomKayitTopla(document, n => durum(S.collecting(n)));
+      if (!k?.length) throw new Error(S.ac.zoomKayit);
+      d = K.durumYap(k);
+    } else {
+      const panel = paneliBul();
+      if (!panel) throw new Error(S.openPanel);
+      d = await topla(panel, n => durum(S.collecting(n)));
+    }
     onbellek = { url: location.href, durum: d };
     return d;
   }
@@ -701,7 +748,8 @@
       const bas = zamanOku(q('bas').value), son = zamanOku(q('son').value);
       if (Number.isNaN(bas) || Number.isNaN(son)) return mesaj(P.badRange);
       const secili = [...p.el.querySelectorAll('[data-kisi]')].filter(k => k.checked).map(k => p.kisiler[k.dataset.kisi].ad);
-      const d = suz(p.d, { bas, son, kisiler: secili.length === p.kisiler.length ? null : new Set(secili) });
+      const d = suz(kaynak?.canli ? await veriAl() : p.d, { // toplantı sürerken panel açıldıktan sonraki konuşmalar da girer
+        bas, son, kisiler: secili.length === p.kisiler.length ? null : new Set(secili) });
       const adet = [...siraliKayitlar(d)].filter(k => k.tur === 'konusma').length;
       if (!adet) return mesaj(P.empty);
 
@@ -743,6 +791,7 @@
 
   // Kayda dönüş linki: adresteki diğer parametreler saklanmaz
   function kayitAdresi() {
+    if (kayitli) return kayitli.adres;
     const u = new URL(location.href), id = u.searchParams.get('id');
     return u.origin + u.pathname + (id ? '?id=' + encodeURIComponent(id) : '');
   }
@@ -778,7 +827,8 @@
   function isAc(el) {
     if (isPanel) return isKapat();
     proKapat();
-    const kisiler = onbellek.url === location.href && onbellek.durum ? paylar(onbellek.durum) : [];
+    const kisiler = canli ? paylar(K.durumYap(canli.kayitlar()))
+      : onbellek.url === location.href && onbellek.durum ? paylar(onbellek.durum) : [];
     const secenek = l => l.map(k => `<option value="${xe(k.ad)}"></option>`).join('');
     el.innerHTML = `
       <div class="pb"><b>${T.baslik}</b><button class="sade kapat" aria-label="${P.close}">✕</button></div>
@@ -867,13 +917,21 @@
   // ---------- Arayüz ----------
   function arayuzEkle() {
     if (document.getElementById(KOK_ID)) return;
+    const canliMi = !!kaynak.canli;
     const host = document.createElement('div');
     host.id = KOK_ID;
-    host.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:2147483647;';
+    // Meet ve Zoom'da alt çubuk ve sağ panel dolu olduğu için araç çubuğu sol üstte, küçük başlar
+    host.style.cssText = 'position:fixed;z-index:2147483647;' + (canliMi ? 'left:16px;top:72px;' : 'right:20px;bottom:20px;');
+    if (canliMi) host.className = 'canli dar';
     const kok = host.attachShadow({ mode: 'open' });
     kok.innerHTML = `
       <style>
         :host { --v:${AYAR.renk.vurgu}; --vk:${AYAR.renk.vurguKoyu}; --z:${AYAR.renk.zemin}; --y:${AYAR.renk.yazi}; --vy:${AYAR.renk.vurguYazi}; }
+        :host(.canli) { display:flex; flex-direction:column-reverse; justify-content:flex-end; align-items:flex-start; }
+        :host(.canli) .p { margin:6px auto 0 0; max-height:calc(100vh - 220px); }
+        :host(.canli) .y { margin:6px 0 0; }
+        :host(.dar) .k > button:not(#boyut) { display:none; }
+        #boyut { background:transparent; color:var(--y); padding:5px 7px; }
         .k { display:flex; align-items:center; gap:6px; padding:8px 8px 8px 12px; border-radius:10px;
              background:var(--z); color:var(--y); font:13px/1.3 "Segoe UI",system-ui,sans-serif;
              box-shadow:0 4px 16px rgba(0,0,0,.3); }
@@ -964,6 +1022,7 @@
         <button data-mod="kopya" id="kopya">${S.copy}</button>
         ${proAcik ? `<button id="takip">${T.ac}</button><button id="pro">${P.open}</button>` : ''}
         <span id="durum"></span>
+        ${canliMi ? `<button id="boyut" aria-expanded="false" aria-label="${S.buyut}" title="${S.buyut}">+</button>` : ''}
       </div>`;
     document.body.appendChild(host);
     durumEl = kok.getElementById('durum');
@@ -973,6 +1032,14 @@
     kok.getElementById('puan').addEventListener('click', yorumKapat);
     kok.getElementById('pro')?.addEventListener('click', () => proAc(kok.getElementById('pro-panel')));
     kok.getElementById('takip')?.addEventListener('click', () => isAc(kok.getElementById('is-panel')));
+    kok.getElementById('boyut')?.addEventListener('click', e => {
+      const dar = host.classList.toggle('dar'), ad = dar ? S.buyut : S.kucult;
+      if (dar) { proKapat(); isKapat(); }
+      e.currentTarget.textContent = dar ? '+' : '–';
+      e.currentTarget.setAttribute('aria-expanded', String(!dar));
+      e.currentTarget.setAttribute('aria-label', ad);
+      e.currentTarget.title = ad;
+    });
     if (proAcik) isCiz();
     // Alanlara yazarken oynatıcının klavye kısayolları (boşluk, m, k) çalışmasın
     for (const t of ['keydown', 'keyup', 'keypress']) kok.addEventListener(t, e => e.stopPropagation());
@@ -987,11 +1054,35 @@
     yorumEl = null;
   }
 
+  // Toplantı sürerken durum satırı; indirme gibi bir iletiden sonra o ileti bir süre kalır
+  let canliYazi = '', iletiAn = 0;
+  function canliDurum() {
+    if (!canli || !durumEl || calisiyor) return;
+    if (durumEl.textContent !== canliYazi) {
+      if (!iletiAn) iletiAn = Date.now();
+      if (durumEl.textContent && Date.now() - iletiAn < 5000) return;
+    }
+    iletiAn = 0;
+    const n = canli.kayitlar().length;
+    canliYazi = !n ? S.ac[kaynak.yer] : !canli.acikMi() ? S.durdu(n) : S.canli(n) + (canli.adsizMi() ? `. ${S.adsiz}` : '');
+    if (n === 0 && canli.acikMi()) canliYazi = S.canli(0);
+    if (durumEl.textContent !== canliYazi) durum(canliYazi);
+  }
+
   // SharePoint sayfa içi gezinmelerinde butonları göster/gizle
   const kontrol = () => {
     if (pro && pro.url !== location.href) proKapat(); // başka kayda geçildi, panel eski transkripti gösteriyor
     if (isPanel && isPanel.url !== location.href) isKapat();
-    if (oynaticiSayfasiMi()) arayuzEkle(); else arayuzKaldir();
+    const yeni = K.bul(location.href);
+    if (yeni?.anahtar !== kaynak?.anahtar) {
+      canli?.kapat();
+      canli = null;
+      if (yeni?.canli !== kaynak?.canli) arayuzKaldir(); // yeri ve biçimi farklı
+      kaynak = yeni;
+      if (kaynak?.canli) canli = K.dinle(kaynak, S.kisi, canliDurum);
+      if (kaynak?.yer === 'kayit') veriAl().catch(() => {}); // başlık ve toplantı adresi baştan bilinsin
+    }
+    if (kaynak) arayuzEkle(); else arayuzKaldir();
   };
   // Başka sekmede eklenen ya da kapatılan işler burada da görünsün
   if (proAcik) chrome.storage.onChanged.addListener(d => { if (Object.keys(d).some(k => k.startsWith(IS_ON))) isCiz(); });

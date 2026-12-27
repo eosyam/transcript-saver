@@ -2,6 +2,12 @@
 globalThis.TS_CONFIG = {
   ad: 'FoxeyGPT',
   renk: { vurgu: '#5FE0D3', vurguKoyu: '#86EADF', vurguYazi: '#14182B', zemin: '#14182B', yazi: '#ffffff' },
+  // İsteğe bağlı yerler: kullanıcı eklenti penceresinden açar, erişim o an istenir.
+  // manifest.json'daki optional_host_permissions ile aynı kalmalı.
+  yerler: {
+    meet: { ad: 'Google Meet', adresler: ['https://meet.google.com/*'] },
+    zoom: { ad: 'Zoom', adresler: ['https://*.zoom.us/*'] },
+  },
   deneme: 3, // lisanssız Pro kullanım hakkı
   polar: {
     api: 'https://api.polar.sh',
