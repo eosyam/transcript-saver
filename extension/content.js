@@ -741,7 +741,7 @@
       </div>
       <div class="p" id="pro-panel" role="dialog" aria-label="${xe(AYAR.ad)} Pro" hidden></div>
       <div class="k">
-        <span class="t" style="display:flex;align-items:center;gap:7px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="${AYAR.renk.vurgu}" d="M2 3H17L22 7H2ZM2 10H11L16 14H2ZM2 17H14L19 21H2Z"/></svg>${S.title}</span>
+        <span class="t" style="display:flex;align-items:center;gap:7px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="${AYAR.renk.vurgu}" d="M1.5 3H8V21H1.5ZM9.5 12L15.5 3H23L17 12L23 21H15.5ZM19 10.4H23V13.6H19Z"/></svg>${S.title}</span>
         <button data-mod="txt">TXT</button>
         <button data-mod="docx">Word</button>
         <button data-mod="srt">SRT</button>

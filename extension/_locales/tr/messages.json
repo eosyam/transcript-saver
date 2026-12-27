@@ -1,8 +1,8 @@
 {
   "extName": {
-    "message": "Sivri: Teams Transkript İndir (TXT, Word, SRT)"
+    "message": "KapGPT: Teams Transkript İndir (TXT, Word, SRT)"
   },
   "extDescription": {
-    "message": "Sadede gel. Teams ve Stream kayıtlarının tam transkriptini tek tıkla TXT, Word veya SRT olarak indir."
+    "message": "Her kelimeyi kap. Teams ve Stream kayıtlarının tam transkriptini tek tıkla TXT, Word veya SRT olarak indir."
   }
 }

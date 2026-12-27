@@ -1,8 +1,8 @@
 {
   "extName": {
-    "message": "Sivri : exporter les transcriptions Teams (TXT, Word, SRT)"
+    "message": "KapGPT : exporter les transcriptions Teams (TXT, Word, SRT)"
   },
   "extDescription": {
-    "message": "Allez droit au but. Enregistrez la transcription complète d'un enregistrement Teams ou Stream en TXT, Word ou SRT, en un clic."
+    "message": "Chaque mot, en un clic. Enregistrez la transcription complète d'un enregistrement Teams ou Stream en TXT, Word ou SRT."
   }
 }
