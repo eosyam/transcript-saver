@@ -79,7 +79,10 @@ async function denemeKullan() {
   return durum();
 }
 
-const ISLER = { durum, etkinlestir: m => etkinlestir(m.anahtar), kaldir, denemeKullan };
+// Gizli sekmedeki content script'in saatini tutar; oradaki zamanlayıcılar dakikada bire kadar yavaşlar
+const bekle = ({ ms }) => new Promise(r => setTimeout(() => r(true), Math.min(+ms || 0, 1000)));
+
+const ISLER = { bekle, durum, etkinlestir: m => etkinlestir(m.anahtar), kaldir, denemeKullan };
 chrome.runtime.onMessage.addListener((m, _gonderen, yanitla) => {
   if (!Object.hasOwn(ISLER, m?.is)) return false;
   ISLER[m.is](m).then(yanitla, () => yanitla({ hata: 'baglanti' }));
@@ -93,10 +96,13 @@ const DOSYALAR = ['config.js', 'kaynaklar.js', 'content.js'];
 
 async function yerleriEsitle() {
   const kayitli = new Set((await chrome.scripting.getRegisteredContentScripts()).map(k => k.id));
-  for (const [id, { adresler }] of Object.entries(YERLER)) {
-    const izin = await chrome.permissions.contains({ origins: adresler });
+  // Kaydırarak toplama yalnızca Zoom kayıtlarında var; kare.js Meet'e eklenmez
+  const istenen = [...Object.entries(YERLER).map(([id, { adresler }]) => ({ id, matches: adresler, js: DOSYALAR, runAt: 'document_idle' })),
+    { id: 'zoom-kare', matches: ['https://*.zoom.us/rec/*'], js: ['kare.js'], runAt: 'document_start', world: 'MAIN' }];
+  for (const { id, ...betik } of istenen) {
+    const izin = await chrome.permissions.contains({ origins: YERLER[id.split('-')[0]].adresler });
     if (izin && !kayitli.has(id)) {
-      await chrome.scripting.registerContentScripts([{ id, matches: adresler, js: DOSYALAR, runAt: 'document_idle' }]);
+      await chrome.scripting.registerContentScripts([{ id, ...betik }]);
     } else if (!izin && kayitli.has(id)) {
       await chrome.scripting.unregisterContentScripts({ ids: [id] });
     }

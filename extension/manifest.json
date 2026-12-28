@@ -37,11 +37,22 @@
         "https://*.sharepoint.com/*"
       ],
       "js": [
+        "kare.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*.sharepoint.com/*"
+      ],
+      "js": [
         "config.js",
         "kaynaklar.js",
         "content.js"
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "minimum_chrome_version": "111"
 }

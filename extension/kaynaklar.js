@@ -21,7 +21,12 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
   function bul(adres) {
     let u;
     try { u = new URL(adres); } catch { return null; }
-    if (/\.sharepoint\.com$/i.test(u.hostname)) return /stream\.aspx/i.test(adres) ? { yer: 'stream', anahtar: adres } : null;
+    if (/\.sharepoint\.com$/i.test(u.hostname)) {
+      if (!/stream\.aspx/i.test(adres)) return null;
+      // Oynatıcı adrese zaman, gezinme gibi parametreler ekleyebilir; kayıt aynıysa anahtar değişmemeli
+      const id = u.searchParams.get('id');
+      return { yer: 'stream', anahtar: id ? u.origin + u.pathname + '?id=' + id : adres };
+    }
     if (u.hostname === 'meet.google.com') {
       const m = /^\/(?:meet\/)?([a-z]{3}-[a-z]{4}-[a-z]{3})(?:\/|$)/i.exec(u.pathname);
       return m ? { yer: 'meet', canli: true, anahtar: 'meet:' + m[1].toLowerCase() } : null;
@@ -169,6 +174,94 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
     } });
   }
 
+  // ---------- Kaydırarak toplama (hazır transkript listeleri) ----------
+  // Chrome gizli sekmede zamanlayıcıları yavaşlatır, bir süre sonra dakikada bire indirir; süreyi background.js tutar.
+  async function sureBekle(ms) {
+    if (!document.hidden) return sleep(ms);
+    try { await chrome.runtime.sendMessage({ is: 'bekle', ms }); } catch { await sleep(ms); }
+  }
+  const gorunurOl = () => new Promise(r => {
+    if (!document.hidden) return r();
+    const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } };
+    document.addEventListener('visibilitychange', f);
+  });
+
+  // Listenin görünen bölümü gerçekten çizilmiş mi? Çizilmeyen yer boş kalır; boşluk bir adımdan küçükse
+  // sonraki ya da önceki görüntü onu zaten kapsar. 'tam', 'kismi' (büyük boşluk var) ya da 'bos' döner.
+  function cizim(p) {
+    const k = p.getBoundingClientRect(), ust = k.top + p.clientTop, alt = ust + p.clientHeight;
+    const enBosluk = Math.max(p.clientHeight * 0.35, 60);
+    const yer = [], r = document.createRange(), w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) {
+      if (!w.currentNode.data.trim()) continue;
+      r.selectNodeContents(w.currentNode);
+      const b = r.getBoundingClientRect();
+      if (b.height && b.bottom > ust && b.top < alt) yer.push([b.top, b.bottom]);
+    }
+    let son = ust;
+    for (const [a, b] of yer.sort((x, y) => x[0] - y[0])) {
+      if (a - son > enBosluk) return 'kismi';
+      son = Math.max(son, b);
+    }
+    return !yer.length ? 'bos' : alt - son <= enBosluk ? 'tam' : 'kismi';
+  }
+
+  // Listeyi baştan sona kaydırır, her durakta yakala(panel) çağırır. is.yer kalınan yerdir: yarıda kalırsa
+  // aynı nesneyle yeniden çağrılınca oradan sürer. Sonuna vardıysa true döner.
+  // Sayfa gizliyken yeni satır çizmiyorsa boş yeri geçmez, sekme görünene kadar bekler (kare.js bunu çoğu listede önler).
+  async function kaydir(...a) {
+    dispatchEvent(new Event('foxey-kare-ac'));
+    try { return await kaydirIc(...a); } finally { dispatchEvent(new Event('foxey-kare-kapat')); }
+  }
+  async function kaydirIc(is, bul, yakala, { adim, ms, durakladi }) {
+    let p = null, takilma = 0;
+    const eskiYer = bul()?.scrollTop ?? 0;
+    const git = y => {
+      p.scrollTop = y;
+      if (document.hidden) p.dispatchEvent(new Event('scroll')); // gizliyken tarayıcı kaydırma olayı göndermez
+    };
+    for (let tekrar = 0; ;) {
+      if (!p?.isConnected || !p.clientHeight) { // sekmeye dönülünce sayfa paneli yeniden kurabilir
+        for (let i = 0; i < 20 && !(p = bul()); i++) await sureBekle(500);
+        if (!p) return false;
+        is.yer = Math.max(0, is.yer - p.clientHeight);
+      }
+      git(is.yer);
+      await sureBekle(ms);
+      for (let i = 0; i < (document.hidden ? 12 : 6) && p.isConnected && cizim(p) !== 'tam'; i++) await sureBekle(ms);
+      if (!p.isConnected) continue;
+      const c = cizim(p);
+      if (document.hidden && c !== 'tam') {
+        durakladi(true);
+        await gorunurOl();
+        durakladi(false);
+        continue;
+      }
+      if (c === 'bos') return false; // görünür sekmede bile çizilmedi, atlayıp eksik dosyaya tam demektense
+      // Oynayan video ya da kullanıcı listeyi başka yere kaydırdıysa aynı yere dön
+      const hedef = Math.min(is.yer, p.scrollHeight - p.clientHeight);
+      if (Math.abs(p.scrollTop - hedef) > p.clientHeight * 0.4 && tekrar++ < 10) continue;
+      tekrar = 0;
+      yakala(p);
+      if (p.scrollTop + p.clientHeight >= p.scrollHeight - 5) {
+        // Son satırları sonraki durak kapsamaz, devamı da yeni yüklenebilir: metin durulana kadar bekle
+        for (let onceki = null, i = 0; i < 10 && p.isConnected && p.innerText !== onceki; i++) {
+          onceki = p.innerText;
+          for (let t = 0; t < (document.hidden ? 1500 : ms); t += ms) await sureBekle(ms);
+        }
+        if (!p.isConnected) continue;
+        yakala(p);
+        if (p.scrollTop + p.clientHeight >= p.scrollHeight - 5) break;
+      }
+      const yeni = p.scrollTop + Math.max(40, p.clientHeight * adim);
+      takilma = yeni <= is.yer ? takilma + 1 : 0;
+      if (takilma > 4) { is.yer = 0; return false; }
+      is.yer = yeni;
+    }
+    p.scrollTop = eskiYer;
+    return true;
+  }
+
   // ---------- Kelime ve ad düzeltmeleri ----------
   // Her düzeltme ayrı bir depo kaydıdır (duz:<uuid> = { yanlis, dogru, eklendi }) ve bütün toplantılara uygulanır.
   const DUZ_ON = 'duz:';
@@ -279,14 +372,15 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
     return satir.length || kayan ? { kayan } : null;
   }
 
-  async function zoomKayitTopla(belge, ilerleme) {
+  // is: { yer, satirlar } yarıda kalırsa sonraki çağrıda sürer; is.tamam listenin sonuna varıldığını söyler
+  async function zoomKayitTopla(belge, ilerleme, is = { yer: 0 }, durakladi = () => {}) {
     const l = zoomKayitListe(belge);
     if (!l) return null;
-    const satirlar = new Map();
+    const satirlar = is.satirlar ||= new Map();
     const yakala = () => {
-      const kap = l.kayan || belge;
+      const kap = kayan || belge;
       let g = [...kap.querySelectorAll('.transcript-list-item')];
-      if (!g.length && l.kayan) g = [...l.kayan.querySelectorAll('.vue-recycle-scroller__item-view')];
+      if (!g.length && kayan) g = [...kayan.querySelectorAll('.vue-recycle-scroller__item-view')];
       // Sanal listede yalnızca görünen satırlar vardır ve DOM sırası karışıktır
       const yer = e => {
         const v = e.closest('.vue-recycle-scroller__item-view');
@@ -303,22 +397,9 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
       }
       ilerleme(satirlar.size);
     };
-    if (!l.kayan) yakala();
-    else {
-      const s = l.kayan, eski = s.scrollTop;
-      s.scrollTop = 0;
-      await sleep(400);
-      yakala();
-      let takilma = 0;
-      while (s.scrollTop + s.clientHeight < s.scrollHeight - 3 && takilma < 4) {
-        const once = s.scrollTop;
-        s.scrollTop += Math.max(60, s.clientHeight * 0.6);
-        await sleep(250);
-        yakala();
-        takilma = s.scrollTop === once ? takilma + 1 : 0;
-      }
-      s.scrollTop = eski;
-    }
+    let kayan = l.kayan;
+    if (!kayan) { yakala(); is.tamam = true; }
+    else is.tamam = await kaydir(is, () => zoomKayitListe(belge)?.kayan || null, p => { kayan = p; yakala(); }, { adim: 0.5, ms: 250, durakladi });
     return [...satirlar].sort((a, b) => a[0] - b[0]).map(([, k]) => [k.kisi || '?', k.sn, k.metin]);
   }
 
@@ -336,8 +417,13 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
 
   function dinle(kaynak, bilinmeyen, degisti) {
     const yer = kaynak.yer;
-    const bolgeBul = () => (yer === 'meet' ? meetBolge(document) : zoomBolge(document));
-    let sonDegisim = Date.now(), bolgesiz = 0, okunmayan = 0, okunmayanMetin = '', depoHata = false;
+    // Meet, sekme değişince toplantıyı küçük bir üst pencereye taşıyabilir; altyazı oradaysa oradan okunur
+    const bolgeBul = () => {
+      if (yer === 'zoom') return zoomBolge(document);
+      const ust = globalThis.documentPictureInPicture?.window?.document;
+      return meetBolge(document) || (ust ? meetBolge(ust) : null);
+    };
+    let sonDegisim = Date.now(), bolgesiz = 0, okunmayan = 0, okunmayanMetin = '', depoHata = false, sonTara = 0;
     let oturum = null, bolge = null, id = null, baslik = '', yazilan = 0, bitti = false, bekleyen = null;
     const adlar = new Map(), sira = new Map();
 
@@ -387,6 +473,7 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
 
     function tara() {
       if (bitti || !oturum) return;
+      sonTara = Date.now();
       const b = bolgeBul();
       if (b !== bolge) {
         gozcu.disconnect();
@@ -420,6 +507,8 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
       return simdi - sonDegisim > SESSIZ_SURE ? 'sessiz' : null;
     }
     const gozcu = new MutationObserver(() => {
+      // Gizli sekmede zamanlayıcı saniyede bire iner, bu arada satır silinebilir; hemen okunur
+      if (document.hidden) { if (Date.now() - sonTara > 150) tara(); }
       if (!bekleyen) bekleyen = setTimeout(() => { bekleyen = null; tara(); }, 150);
     });
     const saat = setInterval(tara, 1000);
@@ -440,7 +529,7 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
   }
 
   return {
-    CANLI_ON, SAKLAMA, ARSIV, DUZ_ON, onekliOku, arsivle, duzeltmeleriOku, duzeltici, bul, birlestir, yeniOturum, durumYap, toplantiAdi, dinle,
+    CANLI_ON, SAKLAMA, ARSIV, DUZ_ON, onekliOku, arsivle, kaydir, duzeltmeleriOku, duzeltici, bul, birlestir, yeniOturum, durumYap, toplantiAdi, dinle,
     meetBolge, meetSatirlar, zoomBolge, zoomSatirlar, zoomAdlar, zoomKayitSatiri, zoomKayitTopla, sureOku,
   };
 })();

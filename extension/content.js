@@ -19,7 +19,7 @@
       kayit: 'This meeting is no longer saved',
     },
     ham: 'Names and times could not be read, saved as plain text',
-    eksik: 'It may be incomplete, try again',
+    eksik: 'It may be incomplete. Click again to continue from here',
     kisa: (son, sure) => `The transcript ends at ${son}, the video at ${sure}. If a part is missing, scroll the panel to its end and try again`,
     uyari: {
       kapandi: n => `Captions are no longer showing. ${n} ${n === 1 ? 'entry is' : 'entries are'} safe. If the meeting is still on, turn captions on again.`,
@@ -34,6 +34,8 @@
     kisi: n => `Speaker ${n}`,
     kucult: 'Minimize', buyut: 'Open the toolbar',
     collecting: n => `Collecting… ${n}`,
+    duraklatildi: n => `Paused at ${n}. Continues when you come back to this tab`,
+    baskaKayit: 'You opened another recording. Click again to save this one',
     downloaded: (n, aralik) => `Downloaded: ${n} entries${aralik}`,
     copied: (n, aralik) => `Copied: ${n} entries${aralik}`,
     copyRetry: 'Ready, click Copy again',
@@ -556,28 +558,10 @@
     return puan(adaylar[0]) > 0 ? adaylar[0] : null;
   }
 
-  async function topla(panel, ilerleme) {
-    const eskiTop = panel.scrollTop;
-    const d = yeniDurum();
-    const yakala = () => { ayristir(panel.innerText, d); ilerleme(d.kayitlar.size || d.ham.length); };
-
-    panel.scrollTop = 0;
-    await sleep(600);
-    yakala();
-
-    let oncekiTop = -1, takilma = 0;
-    while (panel.scrollTop + panel.clientHeight < panel.scrollHeight - 5) {
-      panel.scrollTop += panel.clientHeight * 0.5;
-      await sleep(400);
-      yakala();
-      if (panel.scrollTop === oncekiTop) { if (++takilma > 3) { d.eksik = true; break; } }
-      else { takilma = 0; oncekiTop = panel.scrollTop; }
-    }
-    await sleep(400);
-    yakala();
-
-    panel.scrollTop = eskiTop;
-    return d;
+  async function topla(is, ilerleme, durakladi) {
+    const d = is.durum ||= yeniDurum();
+    is.tamam = await K.kaydir(is, paneliBul, p => { ayristir(p.innerText, d); ilerleme(d.kayitlar.size || d.ham.length); }, { adim: 0.5, ms: 400, durakladi });
+    return { ...d, eksik: !is.tamam };
   }
 
   // ---------- Dosya / pano ----------
@@ -609,6 +593,8 @@
 
   let calisiyor = false;
   let onbellek = { url: null, durum: null };
+  let yarim = null; // { url, is }: yarıda kalan toplama; yeniden basınca kaldığı yerden sürer
+  const sayfa = () => K.bul(location.href)?.anahtar ?? location.href;
   let durumEl = null;
   let yorumEl = null;
   const durum = t => { if (durumEl) durumEl.textContent = t; };
@@ -642,20 +628,27 @@
       if (!kayitli) throw new Error(S.ac.kayit);
       return K.durumYap(kayitli.kayitlar);
     }
-    if (onbellek.url === location.href && onbellek.durum) return onbellek.durum;
+    const url = sayfa();
+    if (onbellek.url === url && onbellek.durum) return onbellek.durum;
+    if (yarim?.url !== url) yarim = { url, is: { yer: 0 } };
+    const { is } = yarim;
+    let sayi = 0;
+    const ilerleme = n => { sayi = n; durum(S.collecting(n)); };
+    const durakladi = v => durum(v ? S.duraklatildi(sayi) : S.collecting(sayi));
     let d;
     if (kaynak?.yer === 'zoomKayit') {
-      const k = await K.zoomKayitTopla(document, n => durum(S.collecting(n)));
+      const k = await K.zoomKayitTopla(document, ilerleme, is, durakladi);
       if (!k?.length) throw new Error(S.ac.zoomKayit);
-      d = K.durumYap(k);
+      d = { ...K.durumYap(k), eksik: !is.tamam };
     } else {
-      const panel = paneliBul();
-      if (!panel) throw new Error(S.openPanel);
-      d = await topla(panel, n => durum(S.collecting(n)));
+      if (!paneliBul()) throw new Error(S.openPanel);
+      d = await topla(is, ilerleme, durakladi);
       if (!d.kayitlar.size && !d.ham.length) throw new Error(S.openPanel);
     }
-    if (d.eksik) return d; // önbelleğe alınmaz, bir sonraki basışta yeniden toplanır
-    onbellek = { url: location.href, durum: d };
+    if (sayfa() !== url) throw new Error(S.baskaKayit); // toplarken başka kayda geçildi, iki kayıt karışmış olabilir
+    if (d.eksik) return d; // önbelleğe alınmaz, bir sonraki basışta kaldığı yerden sürer
+    yarim = null;
+    onbellek = { url, durum: d };
     // Arşiv açık değilse hiçbir şey yazmaz; arşiv hatası indirmeyi engellemez
     K.arsivle(kaynak.yer, kayitAdresi(), baslikAl(), [...d.kayitlar.values()].filter(k => k.tur === 'konusma')
       .map(k => [k.konusmaci, k.sn, metinAl(k, d)]).filter(k => k[2]).sort((a, b) => a[1] - b[1])).catch(() => {});
@@ -666,7 +659,7 @@
     if (calisiyor) return;
     calisiyor = true;
     try {
-      const hazirdi = onbellek.url === location.href && !!onbellek.durum;
+      const hazirdi = onbellek.url === sayfa() && !!onbellek.durum;
       const d = await veriAl();
       const baslik = baslikAl();
       if (mod === 'txt') {
@@ -785,7 +778,7 @@
         </form>
       </div>`;
     el.hidden = false;
-    const p = pro = { el, url: location.href, d, kisiler: [] };
+    const p = pro = { el, url: sayfa(), d, kisiler: [] };
     kisileriCiz(p);
     duzCiz(p).catch(() => {});
 
@@ -1021,7 +1014,7 @@
     if (isPanel) return isKapat();
     proKapat();
     const kisiler = canli ? paylar(K.durumYap(canli.kayitlar()))
-      : onbellek.url === location.href && onbellek.durum ? paylar(onbellek.durum) : [];
+      : onbellek.url === sayfa() && onbellek.durum ? paylar(onbellek.durum) : [];
     const secenek = l => l.map(k => `<option value="${xe(k.ad)}"></option>`).join('');
     el.innerHTML = `
       <div class="pb"><b>${T.baslik}</b><button class="sade kapat" aria-label="${P.close}">✕</button></div>
@@ -1035,7 +1028,7 @@
       <button class="sade" id="is-kopya" hidden>${T.kopyala}</button>
       <small>${T.not}</small>`;
     el.hidden = false;
-    const p = isPanel = { el, url: location.href, adaylar: [] };
+    const p = isPanel = { el, url: sayfa(), adaylar: [] };
     const q = id => el.querySelector('#' + id);
     const mesaj = t => { if (isPanel === p) q('is-mesaj').textContent = t; };
     const dene = f => async e => { try { await f(e); } catch { mesaj(P.reload); } };
@@ -1302,8 +1295,8 @@
 
   // SharePoint sayfa içi gezinmelerinde butonları göster/gizle
   const kontrol = () => {
-    if (pro && pro.url !== location.href) proKapat(); // başka kayda geçildi, panel eski transkripti gösteriyor
-    if (isPanel && isPanel.url !== location.href) isKapat();
+    if (pro && pro.url !== sayfa()) proKapat(); // başka kayda geçildi, panel eski transkripti gösteriyor
+    if (isPanel && isPanel.url !== sayfa()) isKapat();
     const yeni = K.bul(location.href);
     if (yeni?.anahtar !== kaynak?.anahtar) {
       canli?.kapat();
