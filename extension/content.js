@@ -86,6 +86,8 @@
       active: 'Pro is active',
       preview: 'Preview build',
       buy: 'Get Pro',
+      buyHint: 'Pro turns on by itself after you pay.',
+      hasKey: 'I already have a key',
       haveKey: 'License key',
       activate: 'Activate',
       working: 'Checking…',
@@ -773,8 +775,10 @@
       <div class="ls">
         <div class="sr"><span id="lisans-durum"></span><button class="sade" id="kaldir" hidden>${P.remove}</button></div>
         <form id="lisans-form" hidden>
-          <div class="sr"><a class="al" href="${xe(AYAR.polar.satinAl)}" target="_blank" rel="noopener">${P.buy}</a><a href="${xe(AYAR.polar.portal)}" target="_blank" rel="noopener">${P.findKey}</a></div>
-          <div class="sr"><input id="anahtar" autocomplete="off" spellcheck="false" placeholder="${P.haveKey}" aria-label="${P.haveKey}"><button>${P.activate}</button></div>
+          <div class="sr"><a class="al" href="${xe(AYAR.polar.satinAl)}" target="_blank" rel="noopener">${P.buy}</a><small>${P.buyHint}</small></div>
+          <details><summary>${P.hasKey}</summary>
+          <div class="sr"><input id="anahtar" autocomplete="off" spellcheck="false" placeholder="${P.haveKey}" aria-label="${P.haveKey}"><button>${P.activate}</button><a href="${xe(AYAR.polar.portal)}" target="_blank" rel="noopener">${P.findKey}</a></div>
+          </details>
         </form>
       </div>`;
     el.hidden = false;
@@ -1160,6 +1164,7 @@
         .p input:not([type=checkbox]), .p select { font:inherit; color:var(--y); background:#1D2239; border:1px solid #666; border-radius:6px; padding:6px 8px; }
         #bas, #son { width:80px; }
         #komut, #anahtar { flex:1; min-width:0; }
+        #lisans-form summary { cursor:pointer; margin-top:8px; }
         .sade { background:transparent; color:var(--y); font-weight:400; text-decoration:underline; padding:4px 6px; }
         #pro-kapat { text-decoration:none; }
         .sade:hover { background:#262C49; }
@@ -1309,7 +1314,10 @@
     if (kaynak) arayuzEkle(); else arayuzKaldir();
   };
   // Başka sekmede eklenen ya da kapatılan işler burada da görünsün
-  if (proAcik) chrome.storage.onChanged.addListener(d => { if (Object.keys(d).some(k => k.startsWith(IS_ON))) isCiz(); });
+  if (proAcik) chrome.storage.onChanged.addListener(d => {
+    if (Object.keys(d).some(k => k.startsWith(IS_ON))) isCiz();
+    if (d.lisans && pro) sor('durum').then(lisansCiz); // ödeme başka sekmede bitti
+  });
   kontrol();
   setInterval(kontrol, 1500);
 })();

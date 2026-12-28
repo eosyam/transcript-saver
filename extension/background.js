@@ -63,6 +63,26 @@ async function etkinlestir(anahtar) {
   return durum();
 }
 
+// Ödeme bitince Polar alıcıyı teşekkür sayfasına kısa ömürlü bir oturumla yollar; sayfa oturumu buraya iletir.
+// Anahtar, bu oturumla alıcının kendi satın alımlarından okunur ve her zamanki gibi Polar'da etkinleştirilir.
+async function satinAlindi(oturum) {
+  const simdi = await durum();
+  if (simdi.pro) return simdi;
+  if (typeof oturum !== 'string' || !oturum) return { hata: 'oturum' };
+  let r;
+  try {
+    r = await fetch(`${POLAR.api}/v1/customer-portal/license-keys/?benefit_id=${POLAR.benefit}&limit=100`, {
+      headers: { Authorization: `Bearer ${oturum}` },
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch { return { hata: 'baglanti' }; }
+  if (r.status === 401) return { hata: 'oturum' };
+  const veri = r.ok ? await r.json().catch(() => null) : null;
+  if (!veri) return { hata: 'baglanti' };
+  const lisans = veri.items?.findLast(k => k.status === 'granted');
+  return lisans ? etkinlestir(lisans.key) : { bekliyor: true }; // Polar anahtarı ödemeden biraz sonra üretebiliyor
+}
+
 async function kaldir() {
   const { lisans } = await oku();
   if (lisans) {
@@ -86,6 +106,20 @@ const ISLER = { bekle, durum, etkinlestir: m => etkinlestir(m.anahtar), kaldir, 
 chrome.runtime.onMessage.addListener((m, _gonderen, yanitla) => {
   if (!Object.hasOwn(ISLER, m?.is)) return false;
   ISLER[m.is](m).then(yanitla, () => yanitla({ hata: 'baglanti' }));
+  return true;
+});
+
+// Yalnızca manifest.json'daki externally_connectable adresi, yani teşekkür sayfası ulaşabilir.
+// Yanıtta anahtar ya da başka kullanıcı bilgisi yoktur.
+let satinAlma = null; // sayfa yeniden denerken aynı anahtar iki kez etkinleşmesin
+const DIS_ISLER = {
+  selam: async () => ({ tamam: true }),
+  satinAlindi: m => (satinAlma ??= satinAlindi(m.token).finally(() => { satinAlma = null; })),
+  etkinlestir: async m => { const d = await durum(); return d.pro ? d : etkinlestir(m.anahtar); },
+};
+chrome.runtime.onMessageExternal.addListener((m, _gonderen, yanitla) => {
+  if (!Object.hasOwn(DIS_ISLER, m?.is)) return false;
+  DIS_ISLER[m.is](m).then(({ tamam, pro, bekliyor, hata }) => yanitla({ tamam, pro, bekliyor, hata }), () => yanitla({ hata: 'baglanti' }));
   return true;
 });
 

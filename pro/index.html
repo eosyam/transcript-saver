@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>FoxeyGPT Pro</title>
+<!-- Polar sends the buyer here with a short-lived session token. No analytics or outside files on this page. -->
+<style>
+  :root { --bg: #f4f6fb; --card: #fff; --fg: #14182b; --muted: #5c6280; --line: #dfe0ec; --accent: #0f766e; --on: #fff; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1222; --card: #14182b; --fg: #f4f6fb; --muted: #a2a8c4; --line: #343b60; --accent: #5fe0d3; --on: #14182b; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, "Segoe UI", sans-serif; }
+  main { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 32px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 650; margin-bottom: 24px; }
+  h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  .muted, small { color: var(--muted); }
+  form { display: flex; gap: 8px; margin: 16px 0 8px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+  button { font: inherit; font-weight: 600; padding: 9px 16px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on); cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 2L9 7.2H15L21 2V12L16.6 16.4L12 11.8L7.4 16.4L3 12Z"/><path fill="var(--accent)" d="M12 14L15.4 17.4L12 22L8.6 17.4Z"/></svg>FoxeyGPT</div>
+  <div role="status">
+    <h1 id="title">Turning on Pro…</h1>
+    <p id="text" class="muted">This takes a few seconds. Keep this page open.</p>
+  </div>
+  <div id="manual" hidden>
+    <form id="form"><input id="key" autocomplete="off" spellcheck="false" placeholder="FOXEY-…" aria-label="License key"><button>Turn on</button></form>
+    <small>The key is in your purchase email. You can also <a href="https://polar.sh/foxeygpt/portal" rel="noopener">find it with your email address</a>.</small>
+  </div>
+</main>
+<script>
+(() => {
+  const EXTENSIONS = ['inbgpffmjeipkhmbiihfbgfkdniccoln'];
+  const RETRY = 3000, LIMIT = 5 * 60 * 1000;
+  const $ = id => document.getElementById(id);
+  const token = new URLSearchParams(location.search).get('customer_session_token');
+  history.replaceState(null, '', location.pathname); // keep the token out of the address bar and history
+
+  const show = (title, text, manual) => { $('title').textContent = title; $('text').textContent = text; $('manual').hidden = !manual; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const send = async message => {
+    for (const id of EXTENSIONS) {
+      try {
+        const answer = await chrome.runtime.sendMessage(id, message);
+        if (answer) return answer;
+      } catch { /* not installed here, or an older version */ }
+    }
+    return null;
+  };
+  const done = () => show('Pro is on', 'You can close this page and go back to your meeting. We also emailed you a license key. You only need it on another computer.', false);
+  const problem = a => a.hata === 'limit' ? 'Your key is already on its maximum number of devices. Remove it from one of them and try again.'
+    : a.hata === 'baglanti' ? 'Could not reach the license server. Try again in a moment.'
+    : 'This key is not valid. Copy it again from your purchase email.';
+
+  async function start() {
+    if (!(await send({ is: 'selam' }))) {
+      return show('Your purchase is safe', 'FoxeyGPT did not answer in this browser. Open the browser where it is installed, click Pro in its toolbar and paste the license key from your purchase email.', false);
+    }
+    if (!token) return show('Paste your license key', 'We sent it to your email.', true);
+    for (const end = Date.now() + LIMIT; Date.now() < end; await wait(RETRY)) {
+      const a = await send({ is: 'satinAlindi', token });
+      if (a?.pro) return done();
+      if (a?.hata === 'limit') return show('Almost there', problem(a), true);
+      if (a?.hata === 'oturum') break;
+      if (a?.bekliyor) $('text').textContent = 'Your payment went through. The license is being prepared, this can take a few minutes. Keep this page open.';
+    }
+    show('Paste your license key', 'Your purchase is safe, but Pro could not be turned on by itself. Use the key we sent to your email.', true);
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = e.target.querySelector('button');
+    b.disabled = true;
+    const a = await send({ is: 'etkinlestir', anahtar: $('key').value });
+    b.disabled = false;
+    if (a?.pro) done();
+    else $('text').textContent = problem(a || { hata: 'baglanti' });
+  });
+  start();
+})();
+</script>
+</body>
+</html>
