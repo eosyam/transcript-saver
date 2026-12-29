@@ -354,6 +354,16 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
   }
   const saatOku = s => s.split(':').reduce((t, x) => t * 60 + +x, 0);
 
+  // Stream ve Recap listesi, yalnızca sayfanın kendi işaretleriyle (dilden bağımsız): satır no -> [kişi, sn, metin].
+  // Zaman satır başlığından gelir, bu yüzden aynı kişinin art arda cümleleri tek zaman taşır.
+  function streamSatirlar(panel, satirlar) {
+    for (const h of panel.querySelectorAll('.ms-List-cell[data-list-index]')) {
+      const kisi = duz(h.querySelector('[class*="itemDisplayName"]')?.textContent), z = duz(h.querySelector('[id^="Header-timestamp-"]')?.textContent);
+      const metin = [...h.querySelectorAll('[id^="sub-entry-"]')].map(e => duz(e.innerText)).filter(Boolean).join(' ');
+      if (kisi && metin && /^\d{1,2}(:\d{2}){1,2}$/.test(z)) satirlar.set(+h.dataset.listIndex, [kisi, saatOku(z), metin]);
+    }
+  }
+
   function zoomKayitSatiri(el, onceki) {
     const m = ETIKET_RE.exec(el.getAttribute('aria-label') || '');
     if (m && m[3].trim()) return { kisi: duz(m[1]) || onceki?.kisi || '', sn: sureOku(m[2]), metin: duz(m[3]) };
@@ -531,7 +541,7 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
   }
 
   return {
-    CANLI_ON, SAKLAMA, ARSIV, DUZ_ON, onekliOku, arsivle, kaydir, duzeltmeleriOku, duzeltici, bul, birlestir, yeniOturum, durumYap, toplantiAdi, dinle,
+    CANLI_ON, SAKLAMA, ARSIV, DUZ_ON, onekliOku, arsivle, kaydir, duzeltmeleriOku, duzeltici, bul, birlestir, yeniOturum, durumYap, streamSatirlar, toplantiAdi, dinle,
     meetBolge, meetSatirlar, zoomBolge, zoomSatirlar, zoomAdlar, zoomKayitSatiri, zoomKayitTopla, sureOku,
   };
 })();

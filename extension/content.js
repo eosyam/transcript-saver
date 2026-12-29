@@ -610,7 +610,15 @@
   async function topla(is, ilerleme, durakladi) {
     const d = is.durum ||= yeniDurum();
     const olaylar = p => new Set([...p.querySelectorAll('[class*="meetingEvent"]')].flatMap(e => e.innerText.split('\n').map(s => s.trim()).filter(Boolean)));
-    is.tamam = await K.kaydir(is, paneliBul, p => { ayristir(p.innerText, d, olaylar(p)); ilerleme(d.kayitlar.size || d.ham.length); }, { adim: 0.5, ms: 400, durakladi });
+    const yedek = is.yedek ||= new Map();
+    is.tamam = await K.kaydir(is, paneliBul, p => {
+      ayristir(p.innerText, d, olaylar(p));
+      K.streamSatirlar(p, yedek);
+      ilerleme(d.kayitlar.size || yedek.size || d.ham.length);
+    }, { adim: 0.5, ms: 400, durakladi });
+    // Yazıdan konuşmacı çıkarılamadıysa sayfanın kendi satır işaretleri kullanılır
+    const okundu = [...d.kayitlar.values()].some(k => k.tur === 'konusma');
+    if (!okundu && yedek.size) return { ...K.durumYap([...yedek].sort((a, b) => a[0] - b[0]).map(([, k]) => k)), eksik: !is.tamam };
     return { ...d, eksik: !is.tamam };
   }
 
@@ -645,11 +653,15 @@
   let calisiyor = false;
   let onbellek = { url: null, durum: null };
   let yarim = null; // { url, is }: yarıda kalan toplama; yeniden basınca kaldığı yerden sürer
-  // Recap'te her toplantının adresi aynıdır; satır sayısı ayırır, önbellek de kısa sürede eskir
+  // Recap'te her toplantının adresi aynıdır; toplantıyı sayfadaki liste öğesi ayırır, önbellek de kısa sürede eskir
   const recapSatir = () => document.querySelector('[id^="sub-entry-"]');
+  let recapListe = null, recapNo = 0;
   const sayfa = () => {
     const k = K.bul(location.href);
-    return k?.yer === 'recap' ? `${k.anahtar}#${recapSatir()?.getAttribute('aria-setsize') || ''}` : k?.anahtar ?? location.href;
+    if (k?.yer !== 'recap') return k?.anahtar ?? location.href;
+    const l = recapSatir()?.closest('.ms-List, #OneTranscript');
+    if (l && l !== recapListe) { recapListe = l; recapNo++; }
+    return `${k.anahtar}#${recapNo}`;
   };
   const RECAP_SURE = 60 * 1000;
   const hazirDurum = () => (onbellek.url === sayfa() && (kaynak?.yer !== 'recap' || Date.now() - onbellek.an < RECAP_SURE) ? onbellek.durum : null);
@@ -700,7 +712,7 @@
     }
     const url = sayfa();
     if (hazirDurum()) return hazirDurum();
-    if (yarim?.url !== url || kaynak?.yer === 'recap') yarim = { url, is: { yer: 0 } };
+    if (yarim?.url !== url) yarim = { url, is: { yer: 0 } };
     const { is } = yarim;
     let sayi = 0;
     const ilerleme = n => { sayi = n; durum(S.collecting(n)); };
@@ -1221,7 +1233,7 @@
         .p { box-sizing:border-box; width:412px; max-width:calc(100vw - 40px); max-height:calc(100vh - 110px); overflow:auto;
              margin:0 0 6px auto; padding:14px; border-radius:10px; background:var(--z); color:var(--y);
              font:13px/1.4 "Segoe UI",system-ui,sans-serif; box-shadow:0 4px 16px rgba(0,0,0,.3); }
-        .p [hidden], .p[hidden] { display:none; }
+        .p [hidden], .p[hidden] { display:none !important; }
         .pb, .sr { display:flex; align-items:center; gap:6px; }
         .sr { flex-wrap:wrap; }
         .pb { justify-content:space-between; font-size:14px; }
@@ -1311,6 +1323,7 @@
         ${canliMi ? `<button id="boyut" aria-expanded="false" aria-label="${S.buyut}" title="${S.buyut}">+</button>` : ''}
       </div>`;
     document.body.appendChild(host);
+    if (kaynak.yer === 'recap') recapTikla(host, kok);
     durumEl = kok.getElementById('durum');
     yorumEl = kok.getElementById('yorum');
     const yorumKapat = () => { yorumEl.hidden = true; };
@@ -1332,6 +1345,25 @@
     // Alanlara yazarken oynatıcının klavye kısayolları (boşluk, m, k) çalışmasın
     for (const t of ['keydown', 'keyup', 'keypress']) kok.addEventListener(t, e => e.stopPropagation());
     kok.querySelectorAll('button[data-mod]').forEach(b => b.addEventListener('click', () => calistir(b.dataset.mod)));
+  }
+
+  // Teams, Recap'in üstüne saydam bir katman koyabiliyor. Tıklama katmana giderse çubuktaki düğmeye iletilir.
+  let recapDinle = null;
+  function recapTikla(host, kok) {
+    host.style.pointerEvents = 'auto';
+    if (recapDinle) removeEventListener('click', recapDinle, true);
+    recapDinle = e => {
+      if (!e.isTrusted || !host.isConnected || e.composedPath().includes(host)) return;
+      const d = [...kok.querySelectorAll('.k button')].find(b => {
+        const r = b.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      });
+      if (!d) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      d.click();
+    };
+    addEventListener('click', recapDinle, true);
   }
 
   function arayuzKaldir() {
