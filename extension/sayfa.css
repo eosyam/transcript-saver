@@ -13,7 +13,11 @@ button.sade:hover { background: #262C49; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--y); outline-offset: 1px; }
 
 .popup { width: 340px; padding: 16px; }
-.popup.sekme { width: auto; max-width: 440px; margin: 8vh auto 0; }
+.popup.sekme { width: auto; max-width: 480px; margin: 8vh auto 0; }
+#basla { margin-bottom: 18px; }
+#basla p { margin: 0 0 8px; }
+#basla ol { margin: 0 0 10px; padding-left: 20px; }
+#basla li { margin-bottom: 6px; }
 .yer { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #343B60; }
 .yer div { flex: 1; min-width: 0; }
 .yer b, .yer small { display: block; }

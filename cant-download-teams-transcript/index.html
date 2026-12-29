@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can't download a Teams transcript? Why, and what to do · FoxeyGPT</title>
+<meta name="description" content="The Download button in Teams is missing or greyed out? Who can download a transcript, how to get access, and how to keep a transcript that you can read.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://eosyam.github.io/transcript-saver/cant-download-teams-transcript/">
+<meta property="og:title" content="Can't download a Teams transcript? Why, and what to do · FoxeyGPT">
+<meta property="og:description" content="The Download button in Teams is missing or greyed out? Who can download a transcript, how to get access, and how to keep a transcript that you can read.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Why is the Download button greyed out in Teams?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "By default only the organizer and co-organizers can download the transcript. Others in the organization can read it."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can an attendee download a Teams transcript?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Not with the default settings. The organizer can allow it in Stream, or send the file."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Why does copy and paste give me only part of the transcript?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Teams draws only the lines near your screen. The rest is loaded while you scroll, so selecting everything still misses most of it."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I get a transcript if nobody started transcription?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Not from Teams afterwards. If there is a recording, you need a speech-to-text tool for the video."
+   }
+  }
+ ]
+}
+</script>
+<style>
+  :root {
+    --bg: #f7f7fb; --surface: #ffffff; --fg: #1d1e2c; --muted: #5c5f78; --line: #dfe0ec;
+    --accent: #0f766e; --accent-bg: #ddf6f3; --ok: #15803d; --ok-bg: #e8f5ec; --warn: #92400e; --warn-bg: #fdf3e3;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14151f; --surface: #1c1d2a; --fg: #e8e9f3; --muted: #a2a5bf; --line: #2e3044;
+      --accent: #5fe0d3; --accent-bg: #262c49; --ok: #6fd394; --ok-bg: #16281e; --warn: #f0b866; --warn-bg: #2a2214; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.7 var(--font-body); padding: 40px 16px 64px; }
+  .wrap { max-width: 44rem; margin: 0 auto; display: grid; gap: 28px; }
+  header { display: grid; gap: 10px; }
+  .eyebrow { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: clamp(1.75rem, 4vw, 2.35rem); line-height: 1.2; margin: 0; font-weight: 650; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0; }
+  .glance { background: var(--ok-bg); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 8px; }
+  .glance h2 { font-size: 15px; margin: 0; color: var(--ok); font-weight: 600; }
+  .note { background: var(--warn-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; font-size: 16px; }
+  .note strong { color: var(--warn); }
+  ul, ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  section { display: grid; gap: 18px; }
+  section + section { border-top: 1px solid var(--line); padding-top: 36px; }
+  h2 { font-size: 1.4rem; margin: 0; font-weight: 600; line-height: 1.3; }
+  h3 { font-size: 1.1rem; margin: 6px 0 -6px; font-weight: 600; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  figure { margin: 4px 0; display: grid; gap: 8px; }
+  figure svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: block; }
+  figcaption { font-size: 13.5px; color: var(--muted); }
+  code { font: 400 0.88em var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; font-size: 13px; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  a { color: var(--accent); }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .btn { display: inline-block; background: var(--accent); color: var(--surface); font-weight: 600; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  .btn:hover, .btn:focus-visible { filter: brightness(1.1); outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cta-end { background: var(--accent-bg); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 12px; }
+  footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QDWP38S348"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-QDWP38S348');
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">FoxeyGPT · Guide</div>
+    <h1>Can't download a Teams transcript? Why, and what to do</h1>
+    <p class="meta">Updated 29 December 2026</p>
+  </header>
+
+  <div class="glance">
+    <h2>The short answer</h2>
+    <ul>
+      <li>By default only the meeting organizer and co-organizers can download a Teams transcript, <a href="https://support.microsoft.com/teams/meetings/start-stop-and-download-live-transcripts-in-microsoft-teams-meetings">according to Microsoft</a>.</li>
+      <li>Other people in the same organization can usually read it, which is why the button is missing or greyed out.</li>
+      <li>Ask the organizer for the file or for access. If you can read the transcript and are allowed to keep it, you can also save it from the page.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>Find your case</h2>
+    <table>
+      <thead><tr><th>What you see</th><th>Likely reason</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>Transcript is readable, Download is grey or missing</td><td>You are not an organizer or co-organizer</td><td>Ask for the file or for download access, or save the text you can read</td></tr>
+        <tr><td>No Transcript tab in Recap</td><td>Transcription was not started, or it is still being prepared</td><td>Wait a little after the meeting, then ask who recorded it</td></tr>
+        <tr><td>You were a guest from another company</td><td>Guests can follow it live but not open it afterwards</td><td>Ask the organizer to send the file</td></tr>
+        <tr><td>It was there and now it is gone</td><td>It was deleted or has expired</td><td>Ask the organizer or IT</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Way 1: Ask the organizer</h2>
+    <p>The organizer can download the transcript in Recap as <code>.docx</code> or <code>.vtt</code> and send it, or change who can download it in Stream. For a repeating meeting, ask to be made a co-organizer. Then you can download it yourself every time.</p>
+  </section>
+
+  <section>
+    <h2>Way 2: Save the transcript you can read</h2>
+    <p>Copying by hand gives you only part of the text, because Teams loads just the lines on the screen. The free FoxeyGPT extension goes through the whole list and saves it as one file, with names and times.</p>
+    <ol>
+      <li>Open the meeting in Teams on the web, then <strong>Recap</strong> and <strong>Transcript</strong>. The recording's SharePoint page works too.</li>
+      <li>Click <strong>Word</strong>, <strong>TXT</strong> or <strong>SRT</strong> in the bar at the bottom right.</li>
+    </ol>
+    <div class="note"><strong>Check first.</strong> The setting may be there on purpose. Follow your organization's rules about keeping and sharing meeting content.</div>
+    <p class="cta"><a class="btn" href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=cant-download" rel="noopener">Add FoxeyGPT to Chrome</a><span class="muted">Free to save · no account · also works in Edge</span></p>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <h3>Why is the Download button greyed out in Teams?</h3>
+    <p>By default only the organizer and co-organizers can download the transcript. Others in the organization can read it.</p>
+    <h3>Can an attendee download a Teams transcript?</h3>
+    <p>Not with the default settings. The organizer can allow it in Stream, or send the file.</p>
+    <h3>Why does copy and paste give me only part of the transcript?</h3>
+    <p>Teams draws only the lines near your screen. The rest is loaded while you scroll, so selecting everything still misses most of it.</p>
+    <h3>Can I get a transcript if nobody started transcription?</h3>
+    <p>Not from Teams afterwards. If there is a recording, you need a speech-to-text tool for the video.</p>
+  </section>
+
+  <div class="cta-end">
+    <strong>Keep what was said in your next meeting.</strong>
+    <p class="cta"><a class="btn" href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=cant-download-teams-transcript" rel="noopener">Add FoxeyGPT to Chrome</a><span class="muted">Free to save · no account · also works in Edge</span></p>
+  </div>
+
+  <section>
+    <h2>More guides</h2>
+    <ul><li><a href="../teams-transcript-downloader/">Teams transcript downloader for Chrome and Edge</a></li><li><a href="../how-to-download-teams-transcript/">How to download a Microsoft Teams transcript</a></li><li><a href="../google-meet-transcript/">How to get a Google Meet transcript</a></li><li><a href="../zoom-transcript/">How to download a Zoom transcript</a></li><li><a href="../teams-transcript-to-srt/">How to turn a Teams transcript into SRT subtitles</a></li><li><a href="../teams-transcript-without-timestamps/">How to get a clean Teams transcript without timestamps</a></li></ul>
+  </section>
+
+  <p class="muted">FoxeyGPT (formerly Transcript Saver) is an independent product. It is not affiliated with, sponsored or endorsed by OpenAI, Microsoft, Google or Zoom. Product names are trademarks of their owners.</p>
+
+  <footer>
+    <span>FoxeyGPT · Guide</span>
+    <a href="../">Privacy Policy</a>
+    <a href="../blog/">All guides</a>
+  </footer>
+</div>
+</body>
+</html>

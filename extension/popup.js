@@ -2,7 +2,7 @@
   const { ad, yerler, formlar } = globalThis.TS_CONFIG;
   const { CANLI_ON, ARSIV, onekliOku } = globalThis.TS_KAYNAK;
   const S = {
-    stream: ['Microsoft Teams / Stream', 'Works on SharePoint recording pages'],
+    stream: ['Microsoft Teams / Stream', 'Works on recording pages and in Recap in Teams on the web'],
     meet: 'Takes notes from the captions during a meeting',
     zoom: 'Works in browser meetings and on cloud recordings',
     ac: 'Turn on', acik: 'On', kapat: 'Turn off',
@@ -29,7 +29,11 @@
   q('arsiv').textContent = S.arsiv;
   q('gorus').textContent = S.gorus;
   q('gorus').href = formlar.gorus;
-  if (location.search === '?sekme') document.querySelector('main').classList.add('sekme');
+  // Kurulumdan hemen sonra açılan sekme: ilk transkripte giden yol
+  if (location.search === '?sekme') {
+    document.querySelector('main').classList.add('sekme');
+    q('basla').hidden = false;
+  }
 
   const satir = (baslik, aciklama, ...sag) =>
     yap('div', { className: 'yer' }, yap('div', {}, yap('b', { textContent: baslik }), yap('small', { textContent: aciklama })), ...sag);

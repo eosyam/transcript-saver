@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://eosyam.github.io/transcript-saver/</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://eosyam.github.io/transcript-saver/how-to-download-teams-transcript/</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://eosyam.github.io/transcript-saver/teams-transcript-to-srt/</loc>
@@ -18,6 +18,22 @@
   </url>
   <url>
     <loc>https://eosyam.github.io/transcript-saver/blog/</loc>
-    <lastmod>2026-11-04</lastmod>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://eosyam.github.io/transcript-saver/teams-transcript-downloader/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://eosyam.github.io/transcript-saver/cant-download-teams-transcript/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://eosyam.github.io/transcript-saver/google-meet-transcript/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://eosyam.github.io/transcript-saver/zoom-transcript/</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
 </urlset>

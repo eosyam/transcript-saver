@@ -1,4 +1,5 @@
 // Transkriptin nereden okunacağını bilen kısım. SharePoint dışındaki her kaynak burada:
+//   recap : Teams'in web sürümünde Recap > Transcript (Teams bunu sharepoint.com'dan bir iframe içinde açar)
 //   meet  : Google Meet toplantısı, ekrandaki canlı altyazı
 //   zoom  : Zoom web toplantısı, ekrandaki canlı altyazı
 //   zoomKayit : Zoom bulut kaydı sayfasındaki hazır transkript
@@ -22,6 +23,7 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
     let u;
     try { u = new URL(adres); } catch { return null; }
     if (/\.sharepoint\.com$/i.test(u.hostname)) {
+      if (/\/xplatplugins\.aspx$/i.test(u.pathname)) return { yer: 'recap', anahtar: u.origin + u.pathname };
       if (!/stream\.aspx/i.test(adres)) return null;
       // Oynatıcı adrese zaman, gezinme gibi parametreler ekleyebilir; kayıt aynıysa anahtar değişmemeli
       const id = u.searchParams.get('id');
@@ -165,9 +167,9 @@ globalThis.TS_KAYNAK = globalThis.TS_KAYNAK || (() => {
   }
 
   // Hazır bir kaydın transkriptini arşive koyar; aynı kayıt yeniden okunursa eskisinin yerine geçer
-  async function arsivle(yer, adres, baslik, kayitlar) {
+  async function arsivle(yer, adres, baslik, kayitlar, kimlik = adres) {
     if (!kayitlar.length || !(await depo().get(ARSIV))[ARSIV]) return;
-    const anahtar = 'kayit:' + adres, simdi = Date.now();
+    const anahtar = 'kayit:' + kimlik, simdi = Date.now();
     const eski = (await onekliOku(CANLI_ON)).find(([, v]) => v.anahtar === anahtar);
     await depo().set({ [eski ? eski[0] : CANLI_ON + crypto.randomUUID()]: {
       yer, anahtar, baslik, adres, bas: eski ? eski[1].bas : simdi, son: simdi, kayitlar, kalici: true,

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to download a Zoom transcript · FoxeyGPT</title>
+<meta name="description" content="How to download the transcript of a Zoom cloud recording, what the host has to turn on, and how to keep notes from live captions in the browser.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://eosyam.github.io/transcript-saver/zoom-transcript/">
+<meta property="og:title" content="How to download a Zoom transcript · FoxeyGPT">
+<meta property="og:description" content="How to download the transcript of a Zoom cloud recording, what the host has to turn on, and how to keep notes from live captions in the browser.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Why does my Zoom recording have no transcript?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The meeting was saved on a computer instead of the cloud, or audio transcript was off when it was recorded."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What is a .vtt file?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "A subtitle file with text and times. It opens in any text editor. For video tools that want subtitles, SRT is the more common format."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does this work in the Zoom desktop app?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Browser extensions work only in the browser. Join from the browser or use the cloud recording page."
+   }
+  }
+ ]
+}
+</script>
+<style>
+  :root {
+    --bg: #f7f7fb; --surface: #ffffff; --fg: #1d1e2c; --muted: #5c5f78; --line: #dfe0ec;
+    --accent: #0f766e; --accent-bg: #ddf6f3; --ok: #15803d; --ok-bg: #e8f5ec; --warn: #92400e; --warn-bg: #fdf3e3;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14151f; --surface: #1c1d2a; --fg: #e8e9f3; --muted: #a2a5bf; --line: #2e3044;
+      --accent: #5fe0d3; --accent-bg: #262c49; --ok: #6fd394; --ok-bg: #16281e; --warn: #f0b866; --warn-bg: #2a2214; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.7 var(--font-body); padding: 40px 16px 64px; }
+  .wrap { max-width: 44rem; margin: 0 auto; display: grid; gap: 28px; }
+  header { display: grid; gap: 10px; }
+  .eyebrow { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: clamp(1.75rem, 4vw, 2.35rem); line-height: 1.2; margin: 0; font-weight: 650; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0; }
+  .glance { background: var(--ok-bg); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 8px; }
+  .glance h2 { font-size: 15px; margin: 0; color: var(--ok); font-weight: 600; }
+  .note { background: var(--warn-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; font-size: 16px; }
+  .note strong { color: var(--warn); }
+  ul, ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  section { display: grid; gap: 18px; }
+  section + section { border-top: 1px solid var(--line); padding-top: 36px; }
+  h2 { font-size: 1.4rem; margin: 0; font-weight: 600; line-height: 1.3; }
+  h3 { font-size: 1.1rem; margin: 6px 0 -6px; font-weight: 600; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  figure { margin: 4px 0; display: grid; gap: 8px; }
+  figure svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: block; }
+  figcaption { font-size: 13.5px; color: var(--muted); }
+  code { font: 400 0.88em var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; font-size: 13px; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  a { color: var(--accent); }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .btn { display: inline-block; background: var(--accent); color: var(--surface); font-weight: 600; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  .btn:hover, .btn:focus-visible { filter: brightness(1.1); outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cta-end { background: var(--accent-bg); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 12px; }
+  footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QDWP38S348"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-QDWP38S348');
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">FoxeyGPT · Guide</div>
+    <h1>How to download a Zoom transcript</h1>
+    <p class="meta">Updated 29 December 2026</p>
+  </header>
+
+  <div class="glance">
+    <h2>The short answer</h2>
+    <ul>
+      <li>If you are the host and the meeting was recorded to the cloud with audio transcript on, Zoom keeps a <code>.vtt</code> file next to the recording.</li>
+      <li>If someone shared a cloud recording with you and it shows a transcript, FoxeyGPT can save that text as Word, TXT or SRT.</li>
+      <li>In a live meeting in your browser, it can also take notes from Zoom's captions.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>Way 1: You are the host</h2>
+    <p>Zoom's audio transcript <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0065911">needs a paid plan with cloud recording</a>. In Zoom's web settings, open <strong>Recording</strong> and turn on <strong>Create audio transcript</strong> before the meeting. Recordings saved on your computer get no transcript this way.</p>
+  </section>
+
+  <section>
+    <h2>Way 2: You have a link to the recording</h2>
+    <ol>
+      <li>Install FoxeyGPT, click its icon and choose <strong>Turn on</strong> next to Zoom.</li>
+      <li>Open the recording link in Chrome or Edge and open its transcript.</li>
+      <li>Click <strong>Word</strong>, <strong>TXT</strong>, <strong>SRT</strong> or <strong>Copy</strong> in the bar.</li>
+    </ol>
+    <p class="cta"><a class="btn" href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=zoom" rel="noopener">Add FoxeyGPT to Chrome</a><span class="muted">Free to save · no account · also works in Edge</span></p>
+  </section>
+
+  <section>
+    <h2>Way 3: Notes during the meeting</h2>
+    <p>Join from the browser instead of the Zoom app, then turn on captions. FoxeyGPT writes them down while they show. It does not work inside the Zoom desktop app and does not record audio. Tell the others that you are taking notes.</p>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <h3>Why does my Zoom recording have no transcript?</h3>
+    <p>The meeting was saved on a computer instead of the cloud, or audio transcript was off when it was recorded.</p>
+    <h3>What is a .vtt file?</h3>
+    <p>A subtitle file with text and times. It opens in any text editor. For video tools that want subtitles, SRT is the more common format.</p>
+    <h3>Does this work in the Zoom desktop app?</h3>
+    <p>No. Browser extensions work only in the browser. Join from the browser or use the cloud recording page.</p>
+  </section>
+
+  <div class="cta-end">
+    <strong>Keep what was said in your next meeting.</strong>
+    <p class="cta"><a class="btn" href="https://chromewebstore.google.com/detail/inbgpffmjeipkhmbiihfbgfkdniccoln?utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=zoom-transcript" rel="noopener">Add FoxeyGPT to Chrome</a><span class="muted">Free to save · no account · also works in Edge</span></p>
+  </div>
+
+  <section>
+    <h2>More guides</h2>
+    <ul><li><a href="../teams-transcript-downloader/">Teams transcript downloader for Chrome and Edge</a></li><li><a href="../cant-download-teams-transcript/">Can't download a Teams transcript? What to do</a></li><li><a href="../how-to-download-teams-transcript/">How to download a Microsoft Teams transcript</a></li><li><a href="../google-meet-transcript/">How to get a Google Meet transcript</a></li><li><a href="../teams-transcript-to-srt/">How to turn a Teams transcript into SRT subtitles</a></li><li><a href="../teams-transcript-without-timestamps/">How to get a clean Teams transcript without timestamps</a></li></ul>
+  </section>
+
+  <p class="muted">FoxeyGPT (formerly Transcript Saver) is an independent product. It is not affiliated with, sponsored or endorsed by OpenAI, Microsoft, Google or Zoom. Product names are trademarks of their owners.</p>
+
+  <footer>
+    <span>FoxeyGPT · Guide</span>
+    <a href="../">Privacy Policy</a>
+    <a href="../blog/">All guides</a>
+  </footer>
+</div>
+</body>
+</html>

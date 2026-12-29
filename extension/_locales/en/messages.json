@@ -1,8 +1,8 @@
 {
   "extName": {
-    "message": "FoxeyGPT: Meeting Assistant for Teams, Google Meet & Zoom Notes"
+    "message": "FoxeyGPT Meeting Assistant: Download Teams, Meet & Zoom Transcripts"
   },
   "extDescription": {
-    "message": "Never miss what was said. Save Teams recordings and live Google Meet and Zoom captions as notes in Word, TXT or SRT."
+    "message": "Save Microsoft Teams, Google Meet and Zoom transcripts as Word, TXT or SRT with speaker names and times. No bot, no account."
   }
 }

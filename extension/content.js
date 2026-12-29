@@ -43,6 +43,7 @@
     noSrt: 'No timing info found in this transcript',
     fileSuffix: 'transcript',
     fallbackTitle: 'meeting',
+    recapBaslik: 'Teams meeting',
     askRate: 'Did it save you time?',
     rate: 'Rate it on the Chrome Web Store ★',
     feedback: 'Send feedback',
@@ -86,7 +87,7 @@
       active: 'Pro is active',
       preview: 'Preview build',
       buy: 'Get Pro',
-      buyHint: 'Pro turns on by itself after you pay.',
+      buyHint: 'One-time payment, no subscription. Pro turns on by itself after you pay.',
       hasKey: 'I already have a key',
       haveKey: 'License key',
       activate: 'Activate',
@@ -151,14 +152,52 @@
   const SURE_RE = new RegExp(`^(?:${SURE_PARCA}\\s*){1,3}$`, 'i');
   const KONUSMA_RE = new RegExp(`^(.+?)\\s+((?:${SURE_PARCA}\\s*){1,3})$`, 'i');
   const SAAT_RE = /^\d{1,2}:\d{2}(?::\d{2})?$/;
-  const BAS_HARF_RE = /^[A-ZÇĞİÖŞÜ]{1,3}$/;
+  const BAS_HARF_RE = /^[\p{Lu}\p{Lo}]{1,3}$/u;
   const OLAY_RE = /(dökümü|transkripsiyonu|transkripti|kaydı)\s+(başlattı|durdurdu)|(started|stopped)\s+(transcription|recording)/i;
+  const ADLI_OLAY_RE = /\S\s+(started|stopped)\s+(transcription|recording)/i; // ad aynı satırda, bir önceki satır konuşma
 
   const saniyeye = sure => {
     let s = 0;
     sure.replace(/(\d+)\s+(\S+)/g, (_, n, b) => { s += +n * (BIRIM[b.toLowerCase()] || 0); });
     return s;
   };
+
+  // Stream'in arayüzü hangi dildeyse süre de o dilde yazılır ("0 minute 19 secondes", "0 分 19 秒"). Birim adları
+  // listelenmez, sayfadan öğrenilir: süre satırının hemen altındaki saat (0:19) aynı sayıları taşır.
+  const SURE_GENEL_RE = /^(?:\d+\s*[^\d:]{1,24}){1,3}$/;
+  const sureParcalari = s => [...s.matchAll(/(\d+)\s*([^\d\s,.]+)/g)].map(m => [+m[1], m[2].toLowerCase()]);
+  function birimOgren(sure, saat, d) {
+    if (!SURE_GENEL_RE.test(sure)) return false;
+    const p = sureParcalari(sure), z = saat.split(':').map(Number);
+    if (p.length !== z.length && p.some(([n]) => n === 0)) return false; // hangi birimin yazılmadığı belli değil
+    const yeni = [];
+    let i = 0;
+    z.forEach((n, k) => { if (i < p.length && p[i][0] === n) yeni.push([p[i++][1], 60 ** (z.length - 1 - k)]); else if (n) i = NaN; });
+    if (!p.length || i !== p.length) return false;
+    for (const [b, kat] of yeni) d.birimler.set(b, kat);
+    return true;
+  }
+  // Tekil ve çoğul farklı olabilir (seconde / secondes); ilk üç harf yeter
+  const birimKati = (b, d) => d.birimler.get(b) ?? [...d.birimler].find(([x]) => x.slice(0, 3) === b.slice(0, 3))?.[1];
+  // Süre satırıysa saniye, değilse null
+  function sureOku(s, d) {
+    if (SURE_RE.test(s)) return saniyeye(s);
+    if (!d.birimler.size || !SURE_GENEL_RE.test(s)) return null;
+    const p = sureParcalari(s).map(([n, b]) => n * birimKati(b, d));
+    return p.length && !p.some(Number.isNaN) ? p.reduce((a, b) => a + b, 0) : null;
+  }
+  // Konuşma başlığı "Ad Soyad 0 dakika 19 saniye" ise { ad, sn }, değilse null
+  function baslikOku(s, d) {
+    const k = KONUSMA_RE.exec(s);
+    if (k && !SURE_RE.test(s) && (d.konusmacilar.size === 0 || d.konusmacilar.has(k[1]))) return { ad: k[1], sn: saniyeye(k[2]) };
+    if (!d.birimler.size || !/\d/.test(s)) return null;
+    for (const ad of [...d.konusmacilar].sort((a, b) => b.length - a.length)) {
+      if (!s.startsWith(ad)) continue;
+      const sn = sureOku(s.slice(ad.length).replace(/^[\s,，、:]+/, ''), d);
+      if (sn !== null) return { ad, sn };
+    }
+    return null;
+  }
 
   // "NB" gibi satır gerçekten "Nazlı Merve Başar" gibi bir ismin baş harfleri mi?
   const basHarfMi = (s, isim) => {
@@ -168,18 +207,23 @@
   };
   const bilinenBasHarf = (s, d) => [...d.konusmacilar].some(n => basHarfMi(s, n));
 
-  const yeniDurum = () => ({ kayitlar: new Map(), konusmacilar: new Set(), sira: 0, maxSn: -1, ham: [], hamGorulen: new Set() });
+  const yeniDurum = () => ({ kayitlar: new Map(), konusmacilar: new Set(), birimler: new Map(), sira: 0, maxSn: -1, ham: [], hamGorulen: new Set() });
 
   // Panelin o anki görünen metnini işler; kayıtlar konuşmacı+zaman anahtarıyla birikir
-  function ayristir(metin, d) {
+  // olaylar: "kaydı başlattı" gibi olay satırları. Her dilde tanınsın diye sayfanın kendi işaretinden alınır.
+  function ayristir(metin, d, olaylar = new Set()) {
     const L = metin.split('\n').map(s => s.trim()).filter(Boolean);
 
     // Ham yedek (ayrıştırma hiçbir şey bulamazsa kullanılır)
     for (const s of L) if (!d.hamGorulen.has(s)) { d.hamGorulen.add(s); d.ham.push(s); }
 
+    const sureMi = s => sureOku(s, d) !== null;
+    const olayMi = s => olaylar.has(s) && !SAAT_RE.test(s) && !sureMi(s);
+
     // Başlık isimlerini öğren: ardından süre satırı gelen satır
     for (let i = 0; i < L.length - 1; i++) {
-      if (SURE_RE.test(L[i + 1]) && !SURE_RE.test(L[i]) && !SAAT_RE.test(L[i])) d.konusmacilar.add(L[i]);
+      if (SAAT_RE.test(L[i + 2] || '') && !SURE_RE.test(L[i + 1])) birimOgren(L[i + 1], L[i + 2], d);
+      if (sureMi(L[i + 1]) && !sureMi(L[i]) && !SAAT_RE.test(L[i])) d.konusmacilar.add(L[i]);
     }
 
     let aktif = null, tampon = [], sonSn = -1;
@@ -194,26 +238,29 @@
     for (let i = 0; i < L.length; i++) {
       const s = L[i], sonraki = L[i + 1] || '', ikiSonraki = L[i + 2] || '';
 
-      const k = KONUSMA_RE.exec(s);
-      if (k && !SURE_RE.test(s) && (d.konusmacilar.size === 0 || d.konusmacilar.has(k[1]))) {
+      const k = baslikOku(s, d);
+      if (k) {
         bosalt(true);
-        const sn = saniyeye(k[2]);
+        const { sn } = k;
         sonSn = sn;
         if (sn > d.maxSn) d.maxSn = sn;
-        const anahtar = k[1] + '|' + sn;
+        const anahtar = k.ad + '|' + sn;
         aktif = d.kayitlar.get(anahtar);
         if (!aktif) {
-          aktif = { tur: 'konusma', konusmaci: k[1], sn, parcalar: [], kesin: false, sira: d.sira++ };
+          aktif = { tur: 'konusma', konusmaci: k.ad, sn, parcalar: [], kesin: false, sira: d.sira++ };
           d.kayitlar.set(anahtar, aktif);
         }
         continue;
       }
 
-      if (OLAY_RE.test(s)) {
+      const bilinenOlay = OLAY_RE.test(s);
+      if (bilinenOlay || olayMi(s)) {
         bosalt(true);
-        if (i === 0) continue; // kimin yaptığı görünmüyor; bir önceki/sonraki görüntüde tam yakalanır
-        const onceki = L[i - 1];
-        const kim = !SURE_RE.test(onceki) && !SAAT_RE.test(onceki) && !KONUSMA_RE.test(onceki) ? onceki : '';
+        if (!bilinenOlay && olayMi(sonraki)) continue; // olayın ad satırı; sonraki satırla birlikte yazılır
+        if (bilinenOlay && i === 0 && !ADLI_OLAY_RE.test(s)) continue; // kimin yaptığı görünmüyor; bir önceki/sonraki görüntüde tam yakalanır
+        const onceki = L[i - 1] || '';
+        const kim = ADLI_OLAY_RE.test(s) || (!bilinenOlay && !olayMi(onceki)) ? ''
+          : !sureMi(onceki) && !SAAT_RE.test(onceki) && !KONUSMA_RE.test(onceki) ? onceki : '';
         const anahtar = 'olay|' + kim + '|' + s;
         if (!d.kayitlar.has(anahtar)) {
           d.kayitlar.set(anahtar, {
@@ -225,10 +272,10 @@
       }
 
       const yapisal =
-        SURE_RE.test(s) || SAAT_RE.test(s) ||
-        (basHarfMi(s, sonraki) && (SURE_RE.test(ikiSonraki) || !ikiSonraki)) ||
+        sureMi(s) || SAAT_RE.test(s) ||
+        (basHarfMi(s, sonraki) && (sureMi(ikiSonraki) || !ikiSonraki)) ||
         d.konusmacilar.has(s) ||
-        SURE_RE.test(sonraki) || OLAY_RE.test(sonraki);
+        sureMi(sonraki) || (OLAY_RE.test(sonraki) && !ADLI_OLAY_RE.test(sonraki));
       if (yapisal) { bosalt(true); continue; }
 
       if (aktif) tampon.push(s);
@@ -562,7 +609,8 @@
 
   async function topla(is, ilerleme, durakladi) {
     const d = is.durum ||= yeniDurum();
-    is.tamam = await K.kaydir(is, paneliBul, p => { ayristir(p.innerText, d); ilerleme(d.kayitlar.size || d.ham.length); }, { adim: 0.5, ms: 400, durakladi });
+    const olaylar = p => new Set([...p.querySelectorAll('[class*="meetingEvent"]')].flatMap(e => e.innerText.split('\n').map(s => s.trim()).filter(Boolean)));
+    is.tamam = await K.kaydir(is, paneliBul, p => { ayristir(p.innerText, d, olaylar(p)); ilerleme(d.kayitlar.size || d.ham.length); }, { adim: 0.5, ms: 400, durakladi });
     return { ...d, eksik: !is.tamam };
   }
 
@@ -570,6 +618,7 @@
   function baslikAl() {
     if (canli) return canli.baslik();
     if (kayitli) return kayitli.baslik;
+    if (kaynak?.yer === 'recap') return `${S.recapBaslik} ${gunYaz(new Date())}`; // toplantı adı Teams'in kendi sayfasında, oraya erişim yok
     if (kaynak?.yer === 'zoomKayit') return K.toplantiAdi('zoom', document.title);
     return (document.title || S.fallbackTitle).replace(/\s+/g, ' ').trim();
   }
@@ -596,7 +645,26 @@
   let calisiyor = false;
   let onbellek = { url: null, durum: null };
   let yarim = null; // { url, is }: yarıda kalan toplama; yeniden basınca kaldığı yerden sürer
-  const sayfa = () => K.bul(location.href)?.anahtar ?? location.href;
+  // Recap'te her toplantının adresi aynıdır; satır sayısı ayırır, önbellek de kısa sürede eskir
+  const recapSatir = () => document.querySelector('[id^="sub-entry-"]');
+  const sayfa = () => {
+    const k = K.bul(location.href);
+    return k?.yer === 'recap' ? `${k.anahtar}#${recapSatir()?.getAttribute('aria-setsize') || ''}` : k?.anahtar ?? location.href;
+  };
+  const RECAP_SURE = 60 * 1000;
+  const hazirDurum = () => (onbellek.url === sayfa() && (kaynak?.yer !== 'recap' || Date.now() - onbellek.an < RECAP_SURE) ? onbellek.durum : null);
+
+  // Teams'in iframe'i panoya yazma izni vermeyebilir; eski yöntem tıklama anında orada da çalışır
+  async function panoyaYaz(metin) {
+    try { await navigator.clipboard.writeText(metin); return; } catch { /* aşağıdaki yol denenir */ }
+    const t = Object.assign(document.createElement('textarea'), { value: metin });
+    t.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(t);
+    t.select();
+    const oldu = document.execCommand('copy');
+    t.remove();
+    if (!oldu) throw new Error('pano');
+  }
   let durumEl = null;
   let yorumEl = null;
   const durum = t => { if (durumEl) durumEl.textContent = t; };
@@ -631,8 +699,8 @@
       return K.durumYap(kayitli.kayitlar);
     }
     const url = sayfa();
-    if (onbellek.url === url && onbellek.durum) return onbellek.durum;
-    if (yarim?.url !== url) yarim = { url, is: { yer: 0 } };
+    if (hazirDurum()) return hazirDurum();
+    if (yarim?.url !== url || kaynak?.yer === 'recap') yarim = { url, is: { yer: 0 } };
     const { is } = yarim;
     let sayi = 0;
     const ilerleme = n => { sayi = n; durum(S.collecting(n)); };
@@ -650,10 +718,13 @@
     if (sayfa() !== url) throw new Error(S.baskaKayit); // toplarken başka kayda geçildi, iki kayıt karışmış olabilir
     if (d.eksik) return d; // önbelleğe alınmaz, bir sonraki basışta kaldığı yerden sürer
     yarim = null;
-    onbellek = { url, durum: d };
+    onbellek = { url, durum: d, an: Date.now() };
     // Arşiv açık değilse hiçbir şey yazmaz; arşiv hatası indirmeyi engellemez
-    K.arsivle(kaynak.yer, kayitAdresi(), baslikAl(), [...d.kayitlar.values()].filter(k => k.tur === 'konusma')
-      .map(k => [k.konusmaci, k.sn, metinAl(k, d)]).filter(k => k[2]).sort((a, b) => a[1] - b[1])).catch(() => {});
+    const satirlar = [...d.kayitlar.values()].filter(k => k.tur === 'konusma')
+      .map(k => [k.konusmaci, k.sn, metinAl(k, d)]).filter(k => k[2]).sort((a, b) => a[1] - b[1]);
+    // Recap'in adresi toplantıyı ayırmadığı için kimlik ilk satırlardan çıkarılır; yoksa her toplantı bir öncekini silerdi
+    K.arsivle(kaynak.yer, kayitAdresi(), baslikAl(), satirlar,
+      kaynak.yer === 'recap' ? 'recap:' + JSON.stringify(satirlar.slice(0, 5)) : undefined).catch(() => {});
     return d;
   }
 
@@ -661,7 +732,7 @@
     if (calisiyor) return;
     calisiyor = true;
     try {
-      const hazirdi = onbellek.url === sayfa() && !!onbellek.durum;
+      const hazirdi = !!hazirDurum();
       const d = await veriAl();
       const baslik = baslikAl();
       if (mod === 'txt') {
@@ -681,7 +752,7 @@
       } else {
         const r = txtYap(d, baslik);
         try {
-          await navigator.clipboard.writeText(r.metin);
+          await panoyaYaz(r.metin);
           durum(S.copied(r.adet, kapsam(d, videoSn())));
         } catch {
           // Uzun toplama sırasında tıklama izni düşebiliyor; veri hazır, ikinci tık anında kopyalar
@@ -712,6 +783,8 @@
     const acik = !!l.pro && !l.hata;
     q('lisans-form').hidden = acik || l.lisansli;
     q('kaldir').hidden = !l.lisansli;
+    // Hak bittiğinde teklif panelin altında kalıp gözden kaçmasın
+    if (!acik && !l.hata && !l.lisansli && !l.kalan) q('lisans-form').scrollIntoView({ block: 'nearest' });
     q('lisans-durum').textContent = l.hata ? hataMetni(l.hata)
       : l.dustu ? P.revoked
       : AYAR.onizleme ? P.preview
@@ -899,7 +972,7 @@
     q('ozet-yap').addEventListener('click', () => ozetCalistir(p, dil));
     q('ozet-iptal').addEventListener('click', () => p.ozetDur?.abort());
     q('ozet-kopya').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(q('ozet-metin').textContent); q('ozet-mesaj').textContent = P.ozet.kopyalandi; }
+      try { await panoyaYaz(q('ozet-metin').textContent); q('ozet-mesaj').textContent = P.ozet.kopyalandi; }
       catch { q('ozet-mesaj').textContent = S.copyFailed; }
     });
   }
@@ -950,7 +1023,7 @@
 
       const baslik = baslikAl(), zamanli = q('zamanli').checked;
       if (mod === 'ai') {
-        try { await navigator.clipboard.writeText(aiYap(d, baslik, P.prompts[q('komut').value][1], P.promptRule, zamanli)); }
+        try { await panoyaYaz(aiYap(d, baslik, P.prompts[q('komut').value][1], P.promptRule, zamanli)); }
         catch { return mesaj(S.copyFailed); }
         mesaj(P.aiDone);
       } else {
@@ -982,6 +1055,7 @@
   // Kayda dönüş linki: adresteki diğer parametreler saklanmaz
   function kayitAdresi() {
     if (kayitli) return kayitli.adres;
+    if (kaynak?.yer === 'recap') return 'https://teams.microsoft.com/';
     const u = new URL(location.href), id = u.searchParams.get('id');
     return u.origin + u.pathname + (id ? '?id=' + encodeURIComponent(id) : '');
   }
@@ -1018,7 +1092,7 @@
     if (isPanel) return isKapat();
     proKapat();
     const kisiler = canli ? paylar(K.durumYap(canli.kayitlar()))
-      : onbellek.url === sayfa() && onbellek.durum ? paylar(onbellek.durum) : [];
+      : hazirDurum() ? paylar(hazirDurum()) : [];
     const secenek = l => l.map(k => `<option value="${xe(k.ad)}"></option>`).join('');
     el.innerHTML = `
       <div class="pb"><b>${T.baslik}</b><button class="sade kapat" aria-label="${P.close}">✕</button></div>
@@ -1076,7 +1150,7 @@
     q('is-kopya').addEventListener('click', dene(async () => {
       const l = acikIsler(await isleriOku());
       if (!l.length) return mesaj(T.acikYok);
-      try { await navigator.clipboard.writeText(isMetni(l)); mesaj(T.kopyalandi); }
+      try { await panoyaYaz(isMetni(l)); mesaj(T.kopyalandi); }
       catch { mesaj(S.copyFailed); }
     }));
     isCiz();
@@ -1122,7 +1196,7 @@
         :host(.canli) .y { margin:6px 0 0; }
         :host(.dar) .k > button:not(#boyut) { display:none; }
         #boyut { background:transparent; color:var(--y); padding:5px 7px; }
-        .k { display:flex; align-items:center; gap:6px; padding:8px 8px 8px 12px; border-radius:10px;
+        .k { display:flex; flex-wrap:wrap; max-width:calc(100vw - 24px); box-sizing:border-box; align-items:center; gap:6px; padding:8px 8px 8px 12px; border-radius:10px;
              background:var(--z); color:var(--y); font:13px/1.3 "Segoe UI",system-ui,sans-serif;
              box-shadow:0 4px 16px rgba(0,0,0,.3); }
         .t { font-weight:600; margin-right:4px; opacity:.9; }
@@ -1311,7 +1385,8 @@
       if (kaynak?.canli) canli = K.dinle(kaynak, S.kisi, canliDurum);
       if (kaynak?.yer === 'kayit') veriAl().catch(() => {}); // başlık ve toplantı adresi baştan bilinsin
     }
-    if (kaynak) arayuzEkle(); else arayuzKaldir();
+    // Teams aynı sayfayı başka parçalar için de kullanır; çubuk yalnızca transkript görünürken durur
+    if (kaynak && (kaynak.yer !== 'recap' || calisiyor || recapSatir())) arayuzEkle(); else arayuzKaldir();
   };
   // Başka sekmede eklenen ya da kapatılan işler burada da görünsün
   if (proAcik) chrome.storage.onChanged.addListener(d => {
